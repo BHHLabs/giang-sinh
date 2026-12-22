@@ -87,3 +87,12 @@
 #receivedEmbed iframe{display:block;width:100%;height:clamp(245px,74vw,410px);border:0;border-radius:5px;background:#fff8e9}
 #receivedExternal{display:inline-block;margin:7px 1px 0;color:#71252c;overflow-wrap:anywhere}
 #receivedExternal[hidden],#receivedEmbed[hidden]{display:none}
+
+
+/* Keep Vietnamese accents in a single font in preview and received letters. */
+.letter-paper h2,.letter-paper .received-text,.letter-paper .received-sign{
+ font-family:"Segoe UI",Arial,system-ui,sans-serif;
+ letter-spacing:normal;
+}
+.letter-paper h2{font-weight:750;line-height:1.22}
+.letter-paper .received-text{line-height:1.65}

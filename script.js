@@ -42,7 +42,8 @@ light.onclick=()=>setTree(!scene.classList.contains('lit'));
 const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
 const status=id('copyStatus');
 const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
-function fields(){return {name:id('someone').value.trim(),from:id('from').value.trim(),wish:id('wish').value.trim()||defaultWish};}
+function vietnameseText(text){return text.normalize('NFC');}
+function fields(){return {name:vietnameseText(id('someone').value.trim()),from:vietnameseText(id('from').value.trim()),wish:vietnameseText(id('wish').value.trim())||defaultWish};}
 function wrap(ctx,text,width){
  return text.split(/\n/).flatMap(par=>{const lines=[];let line='';
  for(const word of par.split(/\s+/)){if(!word)continue;const n=line?line+' '+word:word;
@@ -62,7 +63,7 @@ function renderCard(){
  for(let i=0;i<3;i++){const half=108-i*27,base=330-i*56;poly([[600,base-126],[600-half,base],[600,base-11],[600+half,base]],['#417253','#548661','#76a379'][i]);}
  poly(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?13:29;return[600+Math.cos(a)*r,130+Math.sin(a)*r];}),'#ffd981');
  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eac989';c.font='bold 26px system-ui,sans-serif';c.fillText('THIỆP MÙA ĐÔNG',600,415);
- c.font='88px Georgia, serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
+ c.font='bold 78px system-ui, sans-serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
  c.strokeStyle='#dab46870';c.lineWidth=2;c.beginPath();c.moveTo(310,582);c.lineTo(890,582);c.stroke();
  c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];let y=654;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
  const paragraphs=wish.split(/\n/).map(x=>x.trim()).filter(Boolean);const readable=paragraphs.length>5?[...paragraphs.slice(0,4),paragraphs.slice(4).join(' ')].join('\n'):paragraphs.join('\n');
@@ -90,7 +91,7 @@ function unpackLetter(encoded){
  const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
  const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
  if(!r||typeof r.name!=='string'||r.name.length>60||typeof r.from!=='string'||r.from.length>60||typeof r.wish!=='string'||!r.wish.trim()||r.wish.length>360)throw Error('bad letter');
- return r;
+ return {...r,name:vietnameseText(r.name),from:vietnameseText(r.from),wish:vietnameseText(r.wish)};
 }
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
 function showLetterLink(letter){const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(letter);id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();}
