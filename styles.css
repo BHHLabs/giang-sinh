@@ -68,17 +68,23 @@
 
 .tree-sky-motion{visibility:hidden;pointer-events:none}
 .scene-art.lit .tree-sky-motion{visibility:visible}
-.tree-comet-a,.tree-comet-b{opacity:0}
-.scene-art.lit .tree-comet-a{animation:tree-comet-a 6.3s ease-out .35s infinite}
-.scene-art.lit .tree-comet-b{animation:tree-comet-b 8.9s ease-out 2.6s infinite}
-.tree-ribbon-run{stroke:#fff1a8;stroke-width:3.4;stroke-dasharray:5 20;filter:drop-shadow(0 0 5px #ffcf73);opacity:.8}
-.scene-art.lit .tree-ribbon-run{animation:tree-ribbon-trace 4.6s linear infinite}
+.tree-comet-a,.tree-comet-b,.tree-comet-c{opacity:0;filter:drop-shadow(0 0 3px #ffda8c)}
+.scene-art.lit .tree-comet-a{animation:tree-comet-a 5.4s linear -.2s infinite}
+.scene-art.lit .tree-comet-b{animation:tree-comet-b 6.8s linear -4.4s infinite}
+.scene-art.lit .tree-comet-c{animation:tree-comet-c 7.1s linear -3.2s infinite}
+.tree-ribbon-run{stroke:#fff6c8;stroke-dasharray:13 37;stroke-linecap:round;stroke-linejoin:round}
+.tree-ribbon-glow{stroke-width:10;stroke:#ffca61;filter:blur(3px);opacity:.69}
+.tree-ribbon-core{stroke-width:3;opacity:.88}
+.scene-art.lit .tree-ribbon-run{animation:tree-ribbon-trace 3.1s linear infinite}
+.scene-art.lit .tree-top-glow{transform-box:fill-box;transform-origin:center;animation:tree-top-warmth 3.8s ease-in-out infinite alternate}
 .scene-art.lit .tree-motion-snow circle{animation:tree-window-snow var(--speed) linear var(--phase) infinite both}
 .scene-art.tree-snow-muted .tree-motion-snow{display:none}
-@keyframes tree-ribbon-trace{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
-@keyframes tree-comet-a{0%{opacity:0;transform:translate(23px,-34px)}2%,9%{opacity:.83}17%,100%{opacity:0;transform:translate(-250px,80px)}}
-@keyframes tree-comet-b{0%{opacity:0;transform:translate(15px,5px)}3%,8%{opacity:.7}16%,100%{opacity:0;transform:translate(-242px,123px)}}
-@keyframes tree-window-snow{0%{opacity:0;transform:translate(0,-45px)}18%{opacity:.37}75%{opacity:.82}100%{opacity:0;transform:translate(var(--drift),65px)}}
+@keyframes tree-ribbon-trace{to{stroke-dashoffset:-50}}
+@keyframes tree-top-warmth{from{opacity:.24;transform:scale(.83)}to{opacity:.83;transform:scale(1.14)}}
+@keyframes tree-comet-a{0%{opacity:0;transform:translate(25px,-37px)}5%,20%{opacity:.94}38%,100%{opacity:0;transform:translate(-235px,91px)}}
+@keyframes tree-comet-b{0%{opacity:0;transform:translate(31px,-56px)}5%,16%{opacity:.8}34%,100%{opacity:0;transform:translate(-234px,97px)}}
+@keyframes tree-comet-c{0%{opacity:0;transform:translate(29px,-27px)}5%,17%{opacity:.7}31%,100%{opacity:0;transform:translate(-250px,114px)}}
+@keyframes tree-window-snow{0%{opacity:0;transform:translate(0,-70px)}18%{opacity:.56}76%{opacity:.88}100%{opacity:0;transform:translate(var(--drift),98px)}}
 @media(prefers-reduced-motion:reduce){.scene-art.lit .tree-sky-motion{display:none}}
 
 .photo-picker{margin-top:13px}.photo-picker .hint{margin:5px 0}.received-photo{margin:0 0 14px;padding:8px;border:1px solid #cbad75;border-radius:8px;background:#faedcf}.received-photo img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:4px}.received-photo figcaption{color:#533e28;font-size:.91rem}.received-photo[hidden],.received-photo img[hidden],.received-photo figcaption[hidden]{display:none}
