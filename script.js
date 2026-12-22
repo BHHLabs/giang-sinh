@@ -41,7 +41,6 @@ function setTree(on){scene.classList.toggle('lit',on);clearTimeout(celebrateTime
 light.onclick=()=>setTree(!scene.classList.contains('lit'));
 const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
 const status=id('copyStatus'), preview=id('previewPng');
-let receivedLetter=null;
 const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
 function fields(){return {name:id('someone').value.trim(),from:id('from').value.trim(),wish:id('wish').value.trim()||defaultWish};}
 function wrap(ctx,text,width){
@@ -95,11 +94,7 @@ function unpackLetter(encoded){
  return r;
 }
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
-function showGeneratedLetter(letter){
- const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(letter);id('testLink').href=f.value;
- id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();
-}
-id('linkBtn').onclick=()=>showGeneratedLetter(fields());
+id('linkBtn').onclick=()=>{const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(fields());id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();};
 id('copyLink').onclick=copyOwnLink;
 id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
 const narrowCard=matchMedia('(max-width: 720px)');
@@ -119,7 +114,6 @@ let lastHash=null;
 function receiver({keepComposeOpen=false}={}){
  if(lastHash===location.hash)return;lastHash=location.hash;
  if(card.open&&!keepComposeOpen)card.close();
- receivedLetter=null;
  const hash=location.hash;
  id('composePage').hidden=hash.startsWith('#thu=');id('receivePage').hidden=!id('composePage').hidden;
  card.dataset.mode=id('receivePage').hidden?'compose':'read';id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
@@ -128,34 +122,33 @@ function receiver({keepComposeOpen=false}={}){
  setTree(false);
  const lightLetter=id('lightLetter'), openLetter=id('openLetter'), teaser=id('receiveTeaser');
  openLetter.hidden=true;placeOpenLetter();lightLetter.hidden=true;lightLetter.onclick=null;openLetter.onclick=null;
- try{const letter=unpackLetter(hash.slice(5));receivedLetter=letter;id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
+ try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
  lightLetter.hidden=false;
  lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;placeOpenLetter();openLetter.focus({preventScroll:true});if(treeSlot&&narrowCard.matches)scene.scrollIntoView({block:'start',behavior:gentleMotion.matches?'auto':'smooth'});};
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
  id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
- id('openLetter').onclick=()=>{const opened=id('receiveDialog');opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('replyCard').focus({preventScroll:true});});};
+ id('openLetter').onclick=()=>{const opened=id('receiveDialog');opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('newFromLetter').focus({preventScroll:true});});};
  }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
 }
 receiver();addEventListener('hashchange',()=>receiver());
-function composeFromLetter(reply){
- const letter=reply?receivedLetter:null;
+function composeFromLetter(){
  // Clear the incoming link without reloading inside the messaging app.
  history.pushState(null,'',location.pathname+location.search);
  clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';
  receiver({keepComposeOpen:true});
- id('someone').value=letter?.from||'';
- id('from').value=letter?.name||'';
+ id('someone').value='';
+ id('from').value='';
  id('wish').value='';
  id('wish').dispatchEvent(new Event('input'));
  if(!card.open)card.showModal();
  card.scrollTop=0;
  id('someone').focus();
 }
-for(const [key,reply] of [['newCard',false],['replyCard',true]]){
+for(const key of ['newCard','newFromLetter']){
  const link=id(key);
  link.addEventListener('click',event=>{
   if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
-  try{composeFromLetter(reply);event.preventDefault();}catch{ /* use the home link if navigation is restricted */ }
+  try{composeFromLetter();event.preventDefault();}catch{ /* use the home link if navigation is restricted */ }
  });
 }
 const cvs=id('snow'),ctx=cvs.getContext('2d'), snowBtn=id('snowBtn');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!ctx, raf=0,w=0,h=0,flakes=[];
