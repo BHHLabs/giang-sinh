@@ -127,7 +127,7 @@ function receiver({keepComposeOpen=false}={}){
  lightLetter.hidden=false;
  lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;placeOpenLetter();openLetter.focus({preventScroll:true});if(treeSlot&&narrowCard.matches)scene.scrollIntoView({block:'start',behavior:gentleMotion.matches?'auto':'smooth'});};
  fillReadLetter(letter);setPhotoView(null);
- id('openLetter').onclick=()=>{const opened=id('receiveDialog');setPreviewMode(false);opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('newFromLetter').focus({preventScroll:true});});void loadReceivedPhoto(letter.photo);};
+ id('openLetter').onclick=()=>{const opened=id('receiveDialog');setPreviewMode(false);opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('newFromLetter').focus({preventScroll:true});});void loadReceivedPhoto(letter.photo,letter.external);};
  }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
 }
 addEventListener('hashchange',()=>receiver());
@@ -136,7 +136,7 @@ function composeFromLetter(){
  history.pushState(null,'',location.pathname+location.search);
  clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';
  receiver({keepComposeOpen:true});
- clearDraftPhoto();setPreviewMode(false);
+ externalPhoto.value='';clearDraftPhoto();setPreviewMode(false);
  id('someone').value='';
  id('from').value='';
  id('wish').value='';
@@ -182,7 +182,7 @@ if(music&&musicButton){
 
 const photoBase='https://iavhpxcacndguotcfnau.supabase.co', photoKey='sb_publishable_P5lZn4uTDyRvNMztRU1Q6A_J9V0M0fr';
 const photoIdRE=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-const photoInput=id('photoInput'), photoStatus=id('photoStatus'), photoLogin=id('photoLogin');
+const photoInput=id('photoInput'), externalPhoto=id('externalPhoto'), photoStatus=id('photoStatus'), photoLogin=id('photoLogin');
 let draftPhoto=null, photoSelection=0, imageReading=false, visiblePhoto=0, photoAccess='', photoExpires=0, isPreview=false;
 function fillReadLetter(letter){
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
@@ -190,6 +190,7 @@ function fillReadLetter(letter){
 }
 function setPhotoView(src,note=''){
  const wrap=id('receivedPhoto'), img=id('receivedPhotoImage'), caption=id('receivedPhotoNote');
+ const embed=id('receivedEmbed'), external=id('receivedExternal');embed.replaceChildren();embed.hidden=true;external.hidden=true;external.removeAttribute('href');
  wrap.hidden=!src&&!note; img.hidden=!src; if(src)img.src=src; else img.removeAttribute('src');
  caption.textContent=note; caption.hidden=!note;
 }
@@ -200,9 +201,10 @@ async function photoPost(path,data,logged=false){
  if(!response.ok)throw Object.assign(Error('Image service unavailable'),{http:response.status});
  return response.json();
 }
-async function loadReceivedPhoto(code){
+async function loadReceivedPhoto(code,external){
  const current=++visiblePhoto;
  setPhotoView(null);
+ const attachment=externalAttachment(external);if(attachment){showExternalAttachment(attachment);return;}
  if(typeof code!=='string'||!photoIdRE.test(code))return;
  setPhotoView(null,'Đang mở ảnh…');
  try{
@@ -223,7 +225,8 @@ id('previewBack').onclick=backToCompose;
 card.addEventListener('close',()=>{if(isPreview)backToCompose();++visiblePhoto;});
 id('previewBtn').onclick=()=>{
  if(imageReading){status.textContent='Ảnh đang được chuẩn bị. Chờ một chút nhé.';return;}
- ++visiblePhoto;fillReadLetter(fields());setPreviewMode(true);setPhotoView(draftPhoto?.url||null);
+ const attachment=fromExternalForm();if(attachment===false)return;
+ ++visiblePhoto;fillReadLetter(fields());setPreviewMode(true);setPhotoView(draftPhoto?.url||null);if(attachment)showExternalAttachment(attachment);
  id('composeDialog').hidden=true;id('receiveDialog').hidden=false;id('receiveDialog').classList.add('unfold');
  card.dataset.mode='read';card.setAttribute('aria-labelledby','receivedTitle');card.scrollTop=0;id('previewBack').focus({preventScroll:true});
 };
@@ -263,6 +266,8 @@ id('removePhoto').onclick=clearDraftPhoto;
 function photoSignedIn(){return !!photoAccess&&Date.now()<photoExpires;}
 async function createPhotoLink(){
  if(imageReading){status.textContent='Ảnh đang được chuẩn bị.';return;}
+ const attachment=fromExternalForm();if(attachment===false)return;
+ if(attachment){showLetterLink({...fields(),external:attachment.url});return;}
  const photo=draftPhoto;
  if(!photo){showLetterLink(fields());return;}
  if(!photo.code&&!photoSignedIn()){id('photoLoginStatus').textContent='';if(!photoLogin.open)photoLogin.showModal();return;}
@@ -292,4 +297,50 @@ id('photoLoginForm').addEventListener('submit',async e=>{
  }catch{note.textContent='Không đăng nhập được. Kiểm tra tài khoản gửi ảnh rồi thử lại.';}
  finally{button.disabled=false;}
 });
+function externalAttachment(value){
+ if(typeof value!=='string'||!value.trim()||value.length>260)return null;
+ let u;try{u=new URL(value.trim());}catch{return null;}
+ if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
+ if(['files.catbox.moe','litter.catbox.moe'].includes(u.hostname)&&/^\/[a-z0-9]{5,24}\.(?:jpe?g|png|webp|gif|avif)$/i.test(u.pathname))
+  return {kind:'catbox',url:u.origin+u.pathname};
+ if(u.hostname!=='imgur.com'&&u.hostname!=='www.imgur.com')return null;
+ const path=u.pathname.replace(/\/$/,'');
+ let m=/^\/([a-zA-Z0-9]{5,12})$/.exec(path);
+ if(m)return {kind:'imgur',post:m[1],url:'https://imgur.com/'+m[1]};
+ m=/^\/a\/(?:[a-zA-Z0-9_-]+-)?([a-zA-Z0-9]{5,12})$/.exec(path);
+ if(m)return {kind:'imgur',post:'a/'+m[1],url:'https://imgur.com/a/'+m[1]};
+ m=/^\/gallery\/(?:[a-zA-Z0-9_-]+-)?([a-zA-Z0-9]{5,12})$/.exec(path);
+ if(m)return {kind:'imgur',post:'a/'+m[1],url:'https://imgur.com'+path};
+ return null;
+}
+function fromExternalForm(){
+ externalPhoto.setCustomValidity('');
+ if(!externalPhoto.value.trim())return null;
+ const attachment=externalAttachment(externalPhoto.value);
+ if(!attachment){externalPhoto.setCustomValidity('Dán link ảnh trực tiếp của Catbox hoặc link bài đăng Imgur bằng HTTPS nhé.');externalPhoto.reportValidity();return false;}
+ if(draftPhoto){status.textContent='Thiệp chỉ kèm một ảnh. Bấm Bỏ ảnh để dùng link bên ngoài.';return false;}
+ return attachment;
+}
+externalPhoto.addEventListener('input',()=>{externalPhoto.setCustomValidity('');resetLink();});
+function showExternalAttachment(attachment){
+ const external=id('receivedExternal'), wrap=id('receivedPhoto');
+ // Never interpolate an arbitrary URL or user HTML into the viewer.
+ setPhotoView(attachment.kind==='catbox'?attachment.url:null);
+ wrap.hidden=false;
+ external.textContent=attachment.kind==='catbox'?'Mở ảnh trên Catbox':'Mở bài đăng trên Imgur';
+ external.href=attachment.url;external.hidden=false;
+ if(attachment.kind==='catbox')return;
+ const holder=id('receivedEmbed'), iframe=document.createElement('iframe');
+ iframe.title='Bài đăng nhúng từ Imgur';
+ iframe.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+ iframe.referrerPolicy='no-referrer';
+ iframe.src='https://imgur.com/'+attachment.post+'/embed?pub=true';
+ holder.append(iframe);holder.hidden=false;
+}
+id('receivedPhotoImage').referrerPolicy='no-referrer';
+id('receivedPhotoImage').addEventListener('error',()=>{
+ const img=id('receivedPhotoImage');
+ if(!img.hidden&&img.getAttribute('src')){img.hidden=true;const note=id('receivedPhotoNote');note.textContent='Không hiển thị được ảnh. Nếu có link bên dưới, bạn có thể mở ảnh ở đó.';note.hidden=false;}
+});
 receiver();
+
