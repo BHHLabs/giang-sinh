@@ -12,7 +12,7 @@
  }
  function label(c,msg,x,y,size,color,weight=400){c.font=weight+' '+size+'px '+font;c.fillStyle=color;c.textBaseline='top';c.fillText(msg,x,y);}
  function multiline(c,lines,x,y,size,color,weight,step){for(const text of lines){label(c,text,x,y,size,color,weight);y+=step;}return y;}
- function sceneArt(c,w,h) {
+ function sceneArt(c,w,h,from) {
   const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#131a37');bg.addColorStop(1,'#375459');c.fillStyle=bg;c.fillRect(0,0,w,h);
   if(available(art[0]))fit(c,art[0],-12,0,w+24,h+35,true);
   else {
@@ -21,8 +21,13 @@
   if(available(art[1]))fit(c,art[1],w*.36,h*.16,w*.40,h*.88);
   if(available(art[2]))fit(c,art[2],w*.165,h*.295,w*.177,h*.68);
   for(let i=0;i<42;i++){const x=(i*131+29)%w,y=(i*i*27+13)%h;c.fillStyle=i%4?'#f9e6bd80':'#ffe6aa';c.beginPath();c.arc(x,y,1.6+(i%3)*.55,0,Math.PI*2);c.fill();}
-  c.fillStyle='#211f2cd9';c.fillRect(24,22,286,49);c.strokeStyle='#d1a451';c.strokeRect(24,22,286,49);
-  label(c,'BƯU ĐIỆN BẮC CỰC',40,32,26,'#fae1ab',700);
+  if(from.trim()){
+   c.font='700 28px '+font;
+   const lines=wrap(c,'Từ: '+from.trim(),Math.floor(w*.68)-32);
+   const boxW=Math.ceil(Math.max(...lines.map(line=>c.measureText(line).width)))+32, boxH=lines.length*38+20;
+   c.fillStyle='#211f2cd9';c.fillRect(24,22,boxW,boxH);c.strokeStyle='#d1a451';c.strokeRect(24,22,boxW,boxH);
+   multiline(c,lines,40,32,28,'#fae1ab',700,38);
+  }
  }
  function buildPNG(data,photo) {
   const w=1080, bannerH=351, left=83, inner=w-2*left;
@@ -30,11 +35,10 @@
   const heading=data.name?'Gửi '+data.name+',':'Giáng Sinh an lành!';
   c.font='700 67px '+font;const headingLines=wrap(c,heading,inner);
   c.font='39px '+font;const bodyLines=wrap(c,data.wish,inner);
-  c.font='700 29px '+font;const from=data.from?wrap(c,'Thân gửi từ '+data.from,inner):[];
   const photoH=photo?Math.max(200, Math.min(720,(inner-28)*photo.naturalHeight/photo.naturalWidth+28)):0;
   const bodyY=bannerH+129+headingLines.length*78, contentEnd=bodyY+bodyLines.length*57;
-  canvas.width=w;canvas.height=Math.ceil(contentEnd+(photo?photoH+40:0)+(from.length?from.length*46+44:0)+72);
-  c=canvas.getContext('2d');sceneArt(c,w,bannerH);
+  canvas.width=w;canvas.height=Math.ceil(contentEnd+(photo?photoH+40:0)+72);
+  c=canvas.getContext('2d');sceneArt(c,w,bannerH,data.from);
   const paper=c.createLinearGradient(0,bannerH,w,canvas.height);paper.addColorStop(0,'#f9ebc7');paper.addColorStop(.52,'#fff3db');paper.addColorStop(1,'#faeac8');
   c.fillStyle=paper;c.fillRect(0,bannerH,w,canvas.height-bannerH);
   c.strokeStyle='#cfa96b45';c.lineWidth=1;
@@ -49,7 +53,6 @@
   multiline(c,bodyLines,left,bodyY,39,'#362a20',400,57);
   let y=contentEnd;
   if(photo){y+=19;c.fillStyle='#faedcf';c.fillRect(left,y,inner,photoH);c.strokeStyle='#cbad75';c.lineWidth=2;c.strokeRect(left,y,inner,photoH);fit(c,photo,left+14,y+14,inner-28,photoH-28);y+=photoH+21;}
-  if(from.length){c.strokeStyle='#b8935899';c.lineWidth=2;c.beginPath();c.moveTo(left,y+10);c.lineTo(w-left,y+10);c.stroke();multiline(c,from,left,y+28,29,'#752d32',700,46);}
   const url=canvas.toDataURL('image/png'), raw=atob(url.split(',')[1]);
   return new File([Uint8Array.from(raw,k=>k.charCodeAt(0))],'Thiep-Giang-Sinh.png',{type:'image/png'});
  }

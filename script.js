@@ -159,7 +159,8 @@ const externalPhoto=id('externalPhoto');
 let visiblePhoto=0, isPreview=false;
 function fillReadLetter(letter){
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
- id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
+ id('receivedWish').textContent=letter.wish;
+ const from=letter.from.trim(), sender=id('letterSender');sender.textContent=from?'Từ: '+from:'';sender.hidden=!from;
 }
 function setPhotoView(src,note=''){
  const wrap=id('receivedPhoto'), img=id('receivedPhotoImage'), caption=id('receivedPhotoNote');

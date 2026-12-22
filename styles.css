@@ -109,3 +109,5 @@ body,.mail-flight p,.letter-paper h2,.letter-paper .received-text,.letter-paper 
 #exportPhoto{min-height:44px;font-size:.9rem}
 #exportStatus{min-height:1.4em;margin:.55rem 0;color:#633823}
 #exportConfirm:disabled{opacity:.55;cursor:not-allowed}
+
+#letterSender{max-width:73%;overflow-wrap:anywhere;white-space:normal;font-size:clamp(.74rem,2.7vw,.88rem);line-height:1.4;letter-spacing:normal}
