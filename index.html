@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b201a">
 <meta name="description" content="Thắp đèn cây thông, mở thiệp và gửi một lời chúc Giáng Sinh."><title>Đêm Giáng Sinh</title>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=20261222-mobile">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Đêm Giáng Sinh · BHH Labs">
@@ -20,7 +20,7 @@
 <meta name="twitter:image" content="https://bhhlabs.github.io/giang-sinh/noel-banner.png">
 </head>
 <body>
-<template id="openLetterTemplate"><button type="button" class="btn main" id="openLetter" hidden>Mở phong thư</button></template>
+
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="shell">
 <header class="top"><span class="mark"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0 16 8h-3l5 7h-7v5H9v-5H2l5-7H4z"/></svg>Thiệp mùa đông</span><button class="pill" id="snowBtn" type="button" aria-pressed="true">Tuyết: bật</button></header>
@@ -29,7 +29,7 @@
 <div class="actions"><button type="button" class="btn main" id="lightBtn" aria-pressed="false">Thắp đèn cây thông</button><button type="button" class="btn" id="cardBtn">Gửi thiệp</button></div>
 <p class="status" id="sceneStatus" aria-live="polite"></p>
 </section>
-<section id="receivePage" class="received" aria-labelledby="receiveTitle" hidden><div class="over">THƯ ĐẾN ĐÊM NOEL</div><h1 class="title" id="receiveTitle">Bạn có <span>một lá thư</span></h1><p class="lede" id="receiveTeaser"></p><div class="actions"><button type="button" class="btn main" id="lightLetter">Thắp sáng cây thông</button><span id="letterDesktop"></span><a class="btn as-link" id="newCard">Tạo thiệp mới</a></div></section>
+<section id="receivePage" class="received" aria-labelledby="receiveTitle" hidden><div class="over">THƯ ĐẾN ĐÊM NOEL</div><h1 class="title" id="receiveTitle">Bạn có <span>một lá thư</span></h1><p class="lede" id="receiveTeaser"></p><div class="actions"><button type="button" class="btn main" id="lightLetter">Thắp sáng cây thông</button><span id="letterDesktop"><button type="button" class="btn main" id="openLetter" hidden>Mở phong thư</button></span><a class="btn as-link" id="newCard">Tạo thiệp mới</a></div></section>
 <figure class="illustration" id="scene">
 <svg viewBox="0 0 560 630" role="img" aria-label="Cây thông giữa khung cửa vòm, phía dưới là những hộp quà đỏ và vàng">
 <defs>
@@ -111,6 +111,6 @@
 <path d="M172 124q-10-26 6-40l21-10 20 12 14 25-18 13Z" fill="#d9454a"/><path d="m210 93 21-3 10 5-2 7-27 1Z" fill="#e35450"/><circle cx="239" cy="96" r="6" fill="#fbedcb"/><path d="m175 111 31 2" stroke="#372922" stroke-width="7"/><path d="M186 70q-5-17 17-23 16-3 21 22l-11 15-11 12-13-6Z" fill="#fff0d3"/><path d="M190 61q10-6 22 0v11l-6 8-11-3-6-8Z" fill="#e9a67e"/><circle cx="208" cy="65" r="1.8" fill="#39231a"/><path d="M184 59q1-27 31-26l11 9-13 4 6 13Z" fill="#c83a47"/><path d="m184 59 36-1" stroke="#fff0d3" stroke-width="6" stroke-linecap="round"/><circle cx="227" cy="42" r="6" fill="#fff0d3"/>
 <g transform="translate(116 78) rotate(-9 25 17)"><rect width="53" height="35" rx="4" fill="#fbebcb" stroke="#e3b56d" stroke-width="2"/><path d="m3 5 23 16L50 5M3 32l17-15m30 15L33 17" fill="none" stroke="#b88950" stroke-width="1.8"/><circle cx="26" cy="20" r="5" fill="#a92f40"/></g>
 </svg><p>Ông già Noel mang thư qua trời tuyết</p></div></dialog>
-<script src="./script.js" defer></script>
+<script src="./script.js?v=20261222-mobile" defer></script>
 </body>
 </html>
