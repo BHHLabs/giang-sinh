@@ -51,37 +51,11 @@ function wrap(ctx,text,width){
  for(const char of word){if(line&&ctx.measureText(line+char).width>width){lines.push(line);line='';}line+=char;}
  }lines.push(line);return lines;});
 }
-function renderCard(){
- const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=1500;
- const c=out.getContext('2d');if(!c)throw Error('canvas unavailable');
- const g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#12182d');g.addColorStop(.53,'#243050');g.addColorStop(1,'#0c1021');c.fillStyle=g;c.fillRect(0,0,1200,1500);
- c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,1412);c.lineWidth=1.5;c.strokeRect(62,62,1076,1376);
- for(let i=1;i<120;i++){const x=83+(i*167%1034),y=79+(i*i*89%1341);if(y>480&&y<1240&&x>135&&x<1065)continue;c.fillStyle=i%3?'#f4dfaa88':'#f4dfaa';c.beginPath();c.arc(x,y,i%4+1,0,Math.PI*2);c.fill();}
- const glow=c.createRadialGradient(600,245,12,600,245,230);glow.addColorStop(0,'#e8b95759');glow.addColorStop(1,'#e8b95700');c.fillStyle=glow;c.fillRect(330,12,540,510);
- function poly(coords,fill){c.fillStyle=fill;c.beginPath();coords.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
- c.fillStyle='#a67d4f';c.fillRect(587,326,26,29);
- for(let i=0;i<3;i++){const half=108-i*27,base=330-i*56;poly([[600,base-126],[600-half,base],[600,base-11],[600+half,base]],['#417253','#548661','#76a379'][i]);}
- poly(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?13:29;return[600+Math.cos(a)*r,130+Math.sin(a)*r];}),'#ffd981');
- c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eac989';c.font='bold 26px system-ui,sans-serif';c.fillText('THIỆP MÙA ĐÔNG',600,415);
- c.font='bold 78px system-ui, sans-serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
- c.strokeStyle='#dab46870';c.lineWidth=2;c.beginPath();c.moveTo(310,582);c.lineTo(890,582);c.stroke();
- c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];let y=654;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
- const paragraphs=wish.split(/\n/).map(x=>x.trim()).filter(Boolean);const readable=paragraphs.length>5?[...paragraphs.slice(0,4),paragraphs.slice(4).join(' ')].join('\n'):paragraphs.join('\n');
- let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115-y||size<=27)break;size-=2;}while(true);
- c.fillStyle='#fff1d5';for(const line of lines){c.fillText(line,600,y);y+=size*1.42;}
- c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+i*43));
- c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360);
- return out.toDataURL('image/png');
-}
-function saveCard(url){const file=pngFile(url), href=URL.createObjectURL(file), link=document.createElement('a');link.href=href;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),15000);}
-function pngFile(url){const raw=atob(url.split(',')[1]);return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'Thiep-Giang-Sinh.png',{type:'image/png'});}
 function resetLink(){id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');status.textContent='';}
 for(const k of ['someone','from','wish'])id(k).addEventListener('input',resetLink);
 const flight=id('mailFlight');let flightTimer;
 function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;if(typeof after==='function'&&card.open)after();},2680);}
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
-id('saveBtn').onclick=()=>{try{saveCard(renderCard());playMailFlight();status.textContent='Đã yêu cầu tải ảnh PNG. Bạn có thể đính kèm ảnh khi gửi.';}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
-id('sendBtn').onclick=async()=>{try{const url=renderCard(),file=pngFile(url);if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Thiệp Giáng Sinh'});playMailFlight();status.textContent='Đã chuyển thiệp sang ứng dụng bạn chọn.';}catch(e){status.textContent=e.name==='AbortError'?'Đã đóng bảng chia sẻ.':'Chia sẻ không thành công. Bạn bấm Tải ảnh PNG để gửi thủ công nhé.';}}else{saveCard(url);playMailFlight();status.textContent='Máy này không chia sẻ ảnh trực tiếp. Bạn đính kèm ảnh PNG vừa tải trong ứng dụng nhắn tin nhé.';}}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
 const siteHome='https://bhhlabs.github.io/giang-sinh/';
 function baseHere(){return location.protocol==='file:'?siteHome:location.origin+location.pathname;}

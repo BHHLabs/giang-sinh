@@ -106,3 +106,6 @@ body,.mail-flight p,.letter-paper h2,.letter-paper .received-text,.letter-paper 
 }
 .mail-flight p,#snowBtn,.illustration figcaption,.letter-kicker,.letter-label{letter-spacing:normal}
 .mail-flight p{line-height:1.5}
+#exportPhoto{min-height:44px;font-size:.9rem}
+#exportStatus{min-height:1.4em;margin:.55rem 0;color:#633823}
+#exportConfirm:disabled{opacity:.55;cursor:not-allowed}
