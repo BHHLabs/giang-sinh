@@ -1,0 +1,92 @@
+'use strict';
+const id=x=>document.getElementById(x), ns='http://www.w3.org/2000/svg';
+function add(parent,name,attrs){const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);id(parent).append(el);return el;}
+let seed=91283;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+for(let i=0;i<77;i++)add('stars','circle',{cx:68+rand()*425,cy:65+rand()*381,r:.5+rand()*1.65,opacity:.22+rand()*.61});
+const tiers=[[344,149,482],[306,132,448],[273,113,411],[242,96,374],[212,78,331],[185,61,286],[162,43,244],[135,30,207]];
+for(const [top,w,b] of tiers){const m=280;add('branches','path',{d:`M${m} ${top} Q${m-w*.26} ${b-45} ${m-w} ${b-8} Q${m-w*.78} ${b+2} ${m-w*.58} ${b-8} L${m-w*.66} ${b+1} Q${m-w*.39} ${b+12} ${m-w*.18} ${b-1} L${m-w*.26} ${b+10} Q${m} ${b+21} ${m+w*.29} ${b+7} L${m+w*.18} ${b-1} Q${m+w*.5} ${b+11} ${m+w*.65} ${b} L${m+w*.59} ${b-7} Q${m+w*.85} ${b+3} ${m+w} ${b-9} Q${m+w*.30} ${b-52} ${m} ${top}Z`});}
+for(const [x,y,w,h] of [[250,190,61,25],[232,243,101,33],[212,299,143,37],[191,357,181,39],[163,415,234,30]]){
+add('ribbon','path',{d:`M${x} ${y} q${w*.47} ${h} ${w} 1`});
+for(let i=0;i<= Math.round(w/15);i++){const t=i/Math.round(w/15), a=x+w*t, b=y+2*(1-t)*t*h+t*t+2;const c=['#ffd27c','#ff8d88','#fcf2cd','#b8e4a7'][Math.floor(rand()*4)];add('lights','circle',{cx:a,cy:b,r:9,fill:c,opacity:.5,filter:'url(#haze)'});add('lights','circle',{cx:a,cy:b,r:2.5+rand()*1.5,fill:c,class:'bulb',style:`animation-delay:${-rand()*3}s`});}}
+for(let i=0;i<27;i++){const a=i*Math.PI*2/27+rand()*.11,d=52+rand()*127;add('burst','circle',{cx:280,cy:126,r:2+rand()*3,class:'burst-dot',style:`--x:${(Math.cos(a)*d).toFixed(1)}px;--y:${(Math.sin(a)*d).toFixed(1)}px;--delay:${(rand()*.23).toFixed(2)}s`});}
+const light=id('lightBtn'), scene=id('scene');let celebrateTimer;
+light.onclick=()=>{const on=scene.classList.toggle('lit');clearTimeout(celebrateTimer);scene.classList.remove('celebrate');if(on){void scene.offsetWidth;scene.classList.add('celebrate');celebrateTimer=setTimeout(()=>scene.classList.remove('celebrate'),1680);}light.setAttribute('aria-pressed',String(on));light.textContent=on?'Tắt đèn cây thông':'Thắp đèn cây thông';id('sceneStatus').textContent=on?'Đèn sáng rồi. Đèn sáng rồi. Gửi một tấm thiệp nhé!':'';};
+const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
+const status=id('copyStatus'), preview=id('previewPng');
+const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
+function fields(){return {name:id('someone').value.trim(),from:id('from').value.trim(),wish:id('wish').value.trim()||defaultWish};}
+function wrap(ctx,text,width){
+ return text.split(/\n/).flatMap(par=>{const lines=[];let line='';
+ for(const word of par.split(/\s+/)){if(!word)continue;const n=line?line+' '+word:word;
+ if(ctx.measureText(n).width<=width){line=n;continue;}if(line){lines.push(line);line='';}
+ for(const char of word){if(line&&ctx.measureText(line+char).width>width){lines.push(line);line='';}line+=char;}
+ }lines.push(line);return lines;});
+}
+function renderCard(){
+ const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=1500;
+ const c=out.getContext('2d');if(!c)throw Error('canvas unavailable');
+ const g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#102922');g.addColorStop(.53,'#183d31');g.addColorStop(1,'#0a211b');c.fillStyle=g;c.fillRect(0,0,1200,1500);
+ c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,1412);c.lineWidth=1.5;c.strokeRect(62,62,1076,1376);
+ for(let i=1;i<120;i++){const x=83+(i*167%1034),y=79+(i*i*89%1341);if(y>480&&y<1240&&x>135&&x<1065)continue;c.fillStyle=i%3?'#f4dfaa88':'#f4dfaa';c.beginPath();c.arc(x,y,i%4+1,0,Math.PI*2);c.fill();}
+ const glow=c.createRadialGradient(600,245,12,600,245,230);glow.addColorStop(0,'#e8b95759');glow.addColorStop(1,'#e8b95700');c.fillStyle=glow;c.fillRect(330,12,540,510);
+ function poly(coords,fill){c.fillStyle=fill;c.beginPath();coords.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
+ c.fillStyle='#a67d4f';c.fillRect(587,326,26,29);
+ for(let i=0;i<3;i++){const half=108-i*27,base=330-i*56;poly([[600,base-126],[600-half,base],[600,base-11],[600+half,base]],['#417253','#548661','#76a379'][i]);}
+ poly(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?13:29;return[600+Math.cos(a)*r,130+Math.sin(a)*r];}),'#ffd981');
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eac989';c.font='bold 26px system-ui,sans-serif';c.fillText('THIỆP MÙA ĐÔNG',600,415);
+ c.font='88px Georgia, serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
+ c.strokeStyle='#dab46870';c.lineWidth=2;c.beginPath();c.moveTo(310,582);c.lineTo(890,582);c.stroke();
+ c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];let y=654;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
+ const paragraphs=wish.split(/\n/).map(x=>x.trim()).filter(Boolean);const readable=paragraphs.length>5?[...paragraphs.slice(0,4),paragraphs.slice(4).join(' ')].join('\n'):paragraphs.join('\n');
+ let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115-y||size<=27)break;size-=2;}while(true);
+ c.fillStyle='#fff1d5';for(const line of lines){c.fillText(line,600,y);y+=size*1.42;}
+ c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+i*43));
+ c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360);
+ return out.toDataURL('image/png');
+}
+function saveCard(url){const file=pngFile(url), href=URL.createObjectURL(file), link=document.createElement('a');link.href=href;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),15000);}
+function pngFile(url){const raw=atob(url.split(',')[1]);return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'Thiep-Giang-Sinh.png',{type:'image/png'});}
+function hidePreview(){preview.hidden=true;preview.removeAttribute('src');id('previewBtn').setAttribute('aria-expanded','false');id('previewBtn').textContent='Xem trước';}
+for(const k of ['someone','from','wish'])id(k).addEventListener('input',()=>{hidePreview();id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');status.textContent='';});
+id('previewBtn').onclick=()=>{try{if(!preview.hidden){hidePreview();return;}preview.src=renderCard();preview.hidden=false;id('previewBtn').setAttribute('aria-expanded','true');id('previewBtn').textContent='Ẩn xem trước';preview.scrollIntoView({block:'nearest'});}catch{status.textContent='Máy này không vẽ được thiệp. Bạn vẫn có thể chép lời chúc.';}};
+const flight=id('mailFlight');let flightTimer;
+function playMailFlight(){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;},2680);}
+card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;});
+id('saveBtn').onclick=()=>{try{saveCard(renderCard());playMailFlight();status.textContent='Đã yêu cầu tải ảnh PNG. Bạn có thể đính kèm ảnh khi gửi.';}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
+id('sendBtn').onclick=async()=>{try{const url=renderCard(),file=pngFile(url);if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Thiệp Giáng Sinh'});playMailFlight();status.textContent='Đã chuyển thiệp sang ứng dụng bạn chọn.';}catch(e){status.textContent=e.name==='AbortError'?'Đã đóng bảng chia sẻ.':'Chia sẻ không thành công. Bạn bấm Tải ảnh PNG để gửi thủ công nhé.';}}else{saveCard(url);playMailFlight();status.textContent='Máy này không chia sẻ ảnh trực tiếp. Bạn đính kèm ảnh PNG vừa tải trong ứng dụng nhắn tin nhé.';}}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
+id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
+const siteHome='https://dem-giang-sinh-bhh.kh-ng-gian-l-5373.chatgpt.site/';
+function baseHere(){return location.protocol==='file:'?siteHome:location.origin+location.pathname;}
+function packLetter(data){const bytes=new TextEncoder().encode(JSON.stringify(data));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unpackLetter(encoded){
+ if(!/^[a-zA-Z0-9_-]{1,4096}$/.test(encoded))throw Error('bad link');
+ const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+ const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(!r||typeof r.name!=='string'||r.name.length>60||typeof r.from!=='string'||r.from.length>60||typeof r.wish!=='string'||!r.wish.trim()||r.wish.length>360)throw Error('bad letter');
+ return r;
+}
+async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
+id('linkBtn').onclick=()=>{const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(fields());id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();};
+id('copyLink').onclick=copyOwnLink;
+id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
+let lastHash=null;
+function receiver(){
+ if(lastHash===location.hash)return;lastHash=location.hash;
+ if(card.open)card.close();
+ const hash=location.hash;
+ id('composePage').hidden=hash.startsWith('#thu=');id('receivePage').hidden=!id('composePage').hidden;
+ id('newCard').href=baseHere();id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
+ card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
+ if(id('receivePage').hidden)return;
+ try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';id('receiveTeaser').textContent=letter.name?'Ông già Noel mang thư đến cho '+letter.name+'.':'Ông già Noel vừa mang một lá thư đến.';
+ id('openLetter').hidden=false;id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
+ id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
+ id('openLetter').onclick=()=>{card.showModal();playMailFlight();};
+ }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
+}
+receiver();addEventListener('hashchange',receiver);
+const cvs=id('snow'),ctx=cvs.getContext('2d'), snowBtn=id('snowBtn');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!ctx, raf=0,w=0,h=0,flakes=[];
+function resize(){if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:w<600?45:85},()=>({x:rand()*w,y:rand()*h,r:.5+rand()*1.8,v:.25+rand()*.65,a:.22+rand()*.54,shift:rand()*6}));}
+function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y=(f.y+f.v)%(h+8);f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;}raf=requestAnimationFrame(draw);}
+function toggleSnow(){snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
+addEventListener('resize',resize);document.addEventListener('visibilitychange',toggleSnow);snowBtn.onclick=()=>{snowOn=!snowOn&&!!ctx;toggleSnow();};resize();toggleSnow();
