@@ -51,10 +51,10 @@ function wrap(ctx,text,width){
  }lines.push(line);return lines;});
 }
 function renderCard(){
- const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=draftPhoto?.image?1840:1500;
+ const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=1500;
  const c=out.getContext('2d');if(!c)throw Error('canvas unavailable');
- const g=c.createLinearGradient(0,0,1200,out.height);g.addColorStop(0,'#12182d');g.addColorStop(.53,'#243050');g.addColorStop(1,'#0c1021');c.fillStyle=g;c.fillRect(0,0,1200,out.height);
- c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,out.height-88);c.lineWidth=1.5;c.strokeRect(62,62,1076,out.height-124);
+ const g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#12182d');g.addColorStop(.53,'#243050');g.addColorStop(1,'#0c1021');c.fillStyle=g;c.fillRect(0,0,1200,1500);
+ c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,1412);c.lineWidth=1.5;c.strokeRect(62,62,1076,1376);
  for(let i=1;i<120;i++){const x=83+(i*167%1034),y=79+(i*i*89%1341);if(y>480&&y<1240&&x>135&&x<1065)continue;c.fillStyle=i%3?'#f4dfaa88':'#f4dfaa';c.beginPath();c.arc(x,y,i%4+1,0,Math.PI*2);c.fill();}
  const glow=c.createRadialGradient(600,245,12,600,245,230);glow.addColorStop(0,'#e8b95759');glow.addColorStop(1,'#e8b95700');c.fillStyle=glow;c.fillRect(330,12,540,510);
  function poly(coords,fill){c.fillStyle=fill;c.beginPath();coords.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
@@ -64,14 +64,12 @@ function renderCard(){
  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eac989';c.font='bold 26px system-ui,sans-serif';c.fillText('THIỆP MÙA ĐÔNG',600,415);
  c.font='88px Georgia, serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
  c.strokeStyle='#dab46870';c.lineWidth=2;c.beginPath();c.moveTo(310,582);c.lineTo(890,582);c.stroke();
- c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];const oy=draftPhoto?.image?340:0;
- if(oy){const img=draftPhoto.image, k=Math.min(850/img.naturalWidth,303/img.naturalHeight), w=img.naturalWidth*k, h=img.naturalHeight*k;c.strokeStyle='#d3ac62';c.lineWidth=2;c.strokeRect(597-w/2,615, w+6,309);c.drawImage(img,600-w/2,618+(303-h)/2,w,h);}
- let y=654+oy;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
+ c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];let y=654;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
  const paragraphs=wish.split(/\n/).map(x=>x.trim()).filter(Boolean);const readable=paragraphs.length>5?[...paragraphs.slice(0,4),paragraphs.slice(4).join(' ')].join('\n'):paragraphs.join('\n');
- let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115+oy-y||size<=27)break;size-=2;}while(true);
+ let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115-y||size<=27)break;size-=2;}while(true);
  c.fillStyle='#fff1d5';for(const line of lines){c.fillText(line,600,y);y+=size*1.42;}
- c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+oy+i*43));
- c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360+oy);
+ c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+i*43));
+ c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360);
  return out.toDataURL('image/png');
 }
 function saveCard(url){const file=pngFile(url), href=URL.createObjectURL(file), link=document.createElement('a');link.href=href;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),15000);}
@@ -136,7 +134,7 @@ function composeFromLetter(){
  history.pushState(null,'',location.pathname+location.search);
  clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';
  receiver({keepComposeOpen:true});
- externalPhoto.value='';clearDraftPhoto();setPreviewMode(false);
+ externalPhoto.value='';resetLink();setPreviewMode(false);
  id('someone').value='';
  id('from').value='';
  id('wish').value='';
@@ -182,8 +180,8 @@ if(music&&musicButton){
 
 const photoBase='https://iavhpxcacndguotcfnau.supabase.co', photoKey='sb_publishable_P5lZn4uTDyRvNMztRU1Q6A_J9V0M0fr';
 const photoIdRE=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
-const photoInput=id('photoInput'), externalPhoto=id('externalPhoto'), photoStatus=id('photoStatus'), photoLogin=id('photoLogin');
-let draftPhoto=null, photoSelection=0, imageReading=false, visiblePhoto=0, photoAccess='', photoExpires=0, isPreview=false;
+const externalPhoto=id('externalPhoto');
+let visiblePhoto=0, isPreview=false;
 function fillReadLetter(letter){
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
  id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
@@ -194,9 +192,8 @@ function setPhotoView(src,note=''){
  wrap.hidden=!src&&!note; img.hidden=!src; if(src)img.src=src; else img.removeAttribute('src');
  caption.textContent=note; caption.hidden=!note;
 }
-async function photoPost(path,data,logged=false){
+async function photoPost(path,data){
  const headers={'Content-Type':'application/json',apikey:photoKey};
- if(logged&&photoAccess)headers.Authorization='Bearer '+photoAccess;
  const response=await fetch(photoBase+path,{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
  if(!response.ok)throw Object.assign(Error('Image service unavailable'),{http:response.status});
  return response.json();
@@ -224,79 +221,15 @@ function backToCompose(){
 id('previewBack').onclick=backToCompose;
 card.addEventListener('close',()=>{if(isPreview)backToCompose();++visiblePhoto;});
 id('previewBtn').onclick=()=>{
- if(imageReading){status.textContent='Ảnh đang được chuẩn bị. Chờ một chút nhé.';return;}
  const attachment=fromExternalForm();if(attachment===false)return;
- ++visiblePhoto;fillReadLetter(fields());setPreviewMode(true);setPhotoView(draftPhoto?.url||null);if(attachment)showExternalAttachment(attachment);
+ ++visiblePhoto;fillReadLetter(fields());setPreviewMode(true);setPhotoView(null);if(attachment)showExternalAttachment(attachment);
  id('composeDialog').hidden=true;id('receiveDialog').hidden=false;id('receiveDialog').classList.add('unfold');
  card.dataset.mode='read';card.setAttribute('aria-labelledby','receivedTitle');card.scrollTop=0;id('previewBack').focus({preventScroll:true});
 };
-function clearDraftPhoto(){
- ++photoSelection;imageReading=false;draftPhoto=null;photoInput.value='';id('removePhoto').hidden=true;photoStatus.textContent='';resetLink();
-}
-async function decodedImage(url){
- const i=new Image();i.src=url;await i.decode();return i;
-}
-async function photoJPEG(file){
- if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Chọn JPG, PNG hoặc WebP không quá 10 MB.');
- const obj=URL.createObjectURL(file);
- try{
-  const i=await decodedImage(obj);
-  if(!i.naturalWidth||!i.naturalHeight||i.naturalWidth*i.naturalHeight>64e6)throw Error('Ảnh có kích thước quá lớn.');
-  const c=document.createElement('canvas'), ctx=c.getContext('2d');
-  if(!ctx)throw Error('Thiết bị này chưa xử lý được ảnh.');
-  for(const edge of [960,760,580,400]){
-   const ratio=Math.min(1,edge/Math.max(i.naturalWidth,i.naturalHeight));
-   c.width=Math.max(1,Math.round(i.naturalWidth*ratio));c.height=Math.max(1,Math.round(i.naturalHeight*ratio));ctx.fillStyle='#fff5df';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(i,0,0,c.width,c.height);
-   for(const q of [.88,.72,.56]){
-    const url=c.toDataURL('image/jpeg',q), b64=url.split(',')[1];
-    if(url.startsWith('data:image/jpeg;base64,')&&b64.length<=270000)return {url,b64,image:await decodedImage(url),request:crypto.randomUUID(),code:''};
-   }
-  }
-  throw Error('Không nén được ảnh. Chọn ảnh nhỏ hơn nhé.');
- }finally{URL.revokeObjectURL(obj);}
-}
-photoInput.addEventListener('change',async()=>{
- const file=photoInput.files?.[0];if(!file)return;
- const sel=++photoSelection;draftPhoto=null;imageReading=true;resetLink();id('removePhoto').hidden=false;photoStatus.textContent='Đang chuẩn bị ảnh…';
- try{const photo=await photoJPEG(file);if(sel!==photoSelection)return;draftPhoto=photo;photoStatus.textContent='Đã chọn ảnh. Bấm Xem trước để xem trong thư.';}
- catch(err){if(sel===photoSelection){photoInput.value='';id('removePhoto').hidden=true;photoStatus.textContent=err instanceof DOMException?'Không đọc được ảnh. Thử tệp khác nhé.':err.message;}}
- finally{if(sel===photoSelection)imageReading=false;}
-});
-id('removePhoto').onclick=clearDraftPhoto;
-function photoSignedIn(){return !!photoAccess&&Date.now()<photoExpires;}
-async function createPhotoLink(){
- if(imageReading){status.textContent='Ảnh đang được chuẩn bị.';return;}
+id('linkBtn').onclick=()=>{
  const attachment=fromExternalForm();if(attachment===false)return;
- if(attachment){showLetterLink({...fields(),external:attachment.url});return;}
- const photo=draftPhoto;
- if(!photo){showLetterLink(fields());return;}
- if(!photo.code&&!photoSignedIn()){id('photoLoginStatus').textContent='';if(!photoLogin.open)photoLogin.showModal();return;}
- const b=id('linkBtn');if(b.disabled)return;b.disabled=true;status.textContent='Đang lưu ảnh cho thiệp…';
- try{
-  if(!photo.code){
-   const code=await photoPost('/rest/v1/rpc/noel_photo_add',{p_request:photo.request,p_jpeg:photo.b64},true);
-   if(typeof code!=='string'||!photoIdRE.test(code))throw Error('Invalid photo response');photo.code=code;
-  }
-  if(photo!==draftPhoto)return;
-  showLetterLink({...fields(),photo:photo.code});
-  status.textContent='Link thiệp kèm ảnh đã sẵn sàng. Ảnh xem được trong 7 ngày.';
- }catch(e){
-  if(e.http===401){photoAccess='';photoExpires=0;}
-  status.textContent='Chưa lưu được ảnh. Thử lại hoặc bấm Bỏ ảnh để gửi thiệp thường.';
- }finally{b.disabled=false;}
-}
-id('linkBtn').onclick=()=>void createPhotoLink();
-photoLogin.addEventListener('close',()=>{id('photoPassword').value='';});
-id('photoLoginForm').addEventListener('submit',async e=>{
- e.preventDefault();const button=id('photoLoginBtn'), note=id('photoLoginStatus');if(button.disabled)return;button.disabled=true;note.textContent='Đang đăng nhập…';
- try{
-  const session=await photoPost('/auth/v1/token?grant_type=password',{email:id('photoEmail').value.trim(),password:id('photoPassword').value});
-  if(!session.access_token||!session.expires_in)throw Error('Invalid session');
-  photoAccess=session.access_token;photoExpires=Date.now()+session.expires_in*1000-15000;id('photoPassword').value='';
-  if(photoLogin.open){photoLogin.close();if(card.open&&draftPhoto)await createPhotoLink();}
- }catch{note.textContent='Không đăng nhập được. Kiểm tra tài khoản gửi ảnh rồi thử lại.';}
- finally{button.disabled=false;}
-});
+ const data=fields();showLetterLink(attachment?{...data,external:attachment.url}:data);
+};
 function externalAttachment(value){
  if(typeof value!=='string'||!value.trim()||value.length>260)return null;
  let u;try{u=new URL(value.trim());}catch{return null;}
@@ -318,7 +251,6 @@ function fromExternalForm(){
  if(!externalPhoto.value.trim())return null;
  const attachment=externalAttachment(externalPhoto.value);
  if(!attachment){externalPhoto.setCustomValidity('Dán link ảnh trực tiếp của Catbox hoặc link bài đăng Imgur bằng HTTPS nhé.');externalPhoto.reportValidity();return false;}
- if(draftPhoto){status.textContent='Thiệp chỉ kèm một ảnh. Bấm Bỏ ảnh để dùng link bên ngoài.';return false;}
  return attachment;
 }
 externalPhoto.addEventListener('input',()=>{externalPhoto.setCustomValidity('');resetLink();});
