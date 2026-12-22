@@ -80,3 +80,12 @@
 @keyframes tree-comet-b{0%{opacity:0;transform:translate(15px,5px)}3%,8%{opacity:.7}16%,100%{opacity:0;transform:translate(-242px,123px)}}
 @keyframes tree-window-snow{0%{opacity:0;transform:translate(0,-45px)}18%{opacity:.37}75%{opacity:.82}100%{opacity:0;transform:translate(var(--drift),65px)}}
 @media(prefers-reduced-motion:reduce){.scene-art.lit .tree-sky-motion{display:none}}
+
+/* Hộp thư: dùng chung màu và kích thước với cửa sổ soạn thiệp. */
+#mailboxForm .actions,#mailTools .actions,.noel-reply .actions{margin-top:10px}
+#mailboxForm input{width:100%}
+#mailboxList article{border:1px solid var(--line);border-radius:12px;margin:12px 0;padding:12px}
+#mailboxList p,.noel-reply p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.noel-reply{margin-top:16px;padding-top:12px;border-top:1px solid #aa8a6a}
+.noel-reply label,.noel-reply p{color:#362a20}
+.noel-reply textarea{color:#362a20;background:#fff8eb;border:1px solid #9b7854}

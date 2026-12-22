@@ -95,7 +95,11 @@ function unpackLetter(encoded){
  return r;
 }
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
-id('linkBtn').onclick=()=>{const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(fields());id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();};
+function showGeneratedLetter(letter){
+ const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(letter);id('testLink').href=f.value;
+ id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();
+}
+id('linkBtn').onclick=()=>showGeneratedLetter(fields());
 id('copyLink').onclick=copyOwnLink;
 id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
 const narrowCard=matchMedia('(max-width: 720px)');

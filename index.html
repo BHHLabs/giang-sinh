@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b201a">
 <meta name="description" content="Thắp đèn cây thông, mở thiệp và gửi một lời chúc Giáng Sinh."><title>Đêm Giáng Sinh</title>
-<link rel="stylesheet" href="./styles.css?v=20261222-tree-music">
+<link rel="stylesheet" href="./styles.css?v=20261222-hoi-am">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="vi_VN">
 <meta property="og:title" content="Đêm Giáng Sinh · BHH Labs">
@@ -28,7 +28,7 @@
 <main class="frame">
 <section id="composePage" aria-labelledby="title"><div class="over">25 THÁNG 12</div><h1 class="title" id="title">Đêm <span>Giáng Sinh</span></h1><p class="lede">Trời ngoài cửa sổ đang có tuyết. Thắp đèn cây thông, rồi nhờ ông già Noel mang lời chúc của bạn đi nhé.</p>
 <div class="actions"><button type="button" class="btn main" id="lightBtn" aria-pressed="false">Thắp đèn cây thông</button><button type="button" class="btn" id="cardBtn">Gửi thiệp</button></div>
-<p class="status" id="sceneStatus" aria-live="polite"></p>
+<button class="pill" id="mailboxBtn" type="button" hidden>Thư đã gửi</button><p class="status" id="sceneStatus" aria-live="polite"></p>
 </section>
 <section id="receivePage" class="received" aria-labelledby="receiveTitle" hidden><div class="over">THƯ ĐẾN ĐÊM NOEL</div><h1 class="title" id="receiveTitle">Bạn có <span>một lá thư</span></h1><p class="lede" id="receiveTeaser"></p><div class="actions"><button type="button" class="btn main" id="lightLetter">Thắp sáng cây thông</button><span id="letterDesktop"><button type="button" class="btn main" id="openLetter" hidden>Mở phong thư</button></span><a class="btn as-link" id="newCard" href="./">Tạo thiệp mới</a></div></section>
 <figure class="illustration" id="scene">
@@ -80,7 +80,7 @@
 <label for="someone">Tên người nhận</label><input id="someone" maxlength="60" placeholder="Ví dụ: Mầm" autocomplete="off">
 <label for="from">Tên người gửi <small>(không bắt buộc)</small></label><input id="from" maxlength="60" placeholder="Ví dụ: Mầm" autocomplete="off"><label for="wish">Lời chúc</label><textarea id="wish" rows="3" maxlength="360" placeholder="Ví dụ: Chúc Mầm một mùa Giáng Sinh thật ấm áp!"></textarea>
 <div class="actions"><button class="btn" type="button" id="linkBtn">Tạo link thiệp</button><button class="btn secondary" type="button" id="sendBtn">Chia sẻ ảnh</button><button class="btn secondary" type="button" id="saveBtn">Tải ảnh PNG</button><button class="btn secondary" type="button" id="previewBtn" aria-controls="previewPng" aria-expanded="false">Xem trước</button><button class="btn secondary" type="button" id="copyBtn">Chép lời chúc</button><form method="dialog"><button type="submit" class="btn secondary">Đóng thiệp</button></form></div>
-<div class="link-row" id="linkRow" hidden><label for="letterLink">Link thiệp</label><input id="letterLink" readonly inputmode="none"><div class="actions"><button class="btn" type="button" id="shareLink">Chia sẻ link</button><button class="btn secondary" type="button" id="copyLink">Chép link</button><a class="btn secondary as-link" id="testLink" target="_blank" rel="noopener noreferrer">Mở thử link</a></div></div>
+<div id="mailTools" hidden><div class="actions"><button class="btn secondary" id="mailLinkBtn" type="button">Tạo link có hồi âm</button></div></div><div class="link-row" id="linkRow" hidden><label for="letterLink">Link thiệp</label><input id="letterLink" readonly inputmode="none"><div class="actions"><button class="btn" type="button" id="shareLink">Chia sẻ link</button><button class="btn secondary" type="button" id="copyLink">Chép link</button><a class="btn secondary as-link" id="testLink" target="_blank" rel="noopener noreferrer">Mở thử link</a></div></div>
 <p class="hint">Nội dung nằm trong link và không được lưu vào cơ sở dữ liệu. Ai có link đều xem được, nên đừng ghi thông tin nhạy cảm.</p><img id="previewPng" alt="Bản xem trước tấm thiệp Giáng Sinh" hidden><p id="copyStatus" class="send-status" aria-live="polite"></p>
 </div>
 <article class="letter-card" id="receiveDialog" hidden>
@@ -123,7 +123,7 @@
 <h2 id="receivedTitle">Giáng Sinh an lành!</h2>
 <p class="received-text" id="receivedWish"></p>
 <p class="received-sign" id="receivedFrom"></p>
-<div class="actions letter-actions"><a class="btn as-link" id="replyCard" href="./">Viết thiệp đáp lại</a><form method="dialog"><button type="submit" class="btn secondary">Đóng thư</button></form></div>
+<form id="noelReply" class="noel-reply" hidden><label for="noelReplyText">Viết lời hồi âm</label><textarea id="noelReplyText" rows="3" maxlength="1000" required></textarea><p>Chỉ người gửi thiệp đọc được hồi âm. Mỗi link nhận một hồi âm.</p><div class="actions"><button class="btn" id="noelReplySend" type="submit">Gửi hồi âm</button></div><p role="status" id="noelReplyStatus"></p></form><div class="actions letter-actions"><a class="btn as-link" id="replyCard" href="./">Viết thiệp đáp lại</a><form method="dialog"><button type="submit" class="btn secondary">Đóng thư</button></form></div>
 </div></article>
 <div class="mail-flight" id="mailFlight" hidden aria-hidden="true">
 <svg viewBox="0 0 610 200" aria-hidden="true"><defs><g id="deer-mail">
@@ -139,6 +139,12 @@
 <path d="M172 124q-10-26 6-40l21-10 20 12 14 25-18 13Z" fill="#d9454a"/><path d="m210 93 21-3 10 5-2 7-27 1Z" fill="#e35450"/><circle cx="239" cy="96" r="6" fill="#fbedcb"/><path d="m175 111 31 2" stroke="#372922" stroke-width="7"/><path d="M186 70q-5-17 17-23 16-3 21 22l-11 15-11 12-13-6Z" fill="#fff0d3"/><path d="M190 61q10-6 22 0v11l-6 8-11-3-6-8Z" fill="#e9a67e"/><circle cx="208" cy="65" r="1.8" fill="#39231a"/><path d="M184 59q1-27 31-26l11 9-13 4 6 13Z" fill="#c83a47"/><path d="m184 59 36-1" stroke="#fff0d3" stroke-width="6" stroke-linecap="round"/><circle cx="227" cy="42" r="6" fill="#fff0d3"/>
 <g transform="translate(116 78) rotate(-9 25 17)"><rect width="53" height="35" rx="4" fill="#fbebcb" stroke="#e3b56d" stroke-width="2"/><path d="m3 5 23 16L50 5M3 32l17-15m30 15L33 17" fill="none" stroke="#b88950" stroke-width="1.8"/><circle cx="26" cy="20" r="5" fill="#a92f40"/></g>
 </g><image id="sleighTrail" x="2" y="61" width="288" height="144" aria-hidden="true"/><image id="sleighArtwork" x="179" y="-1" width="425" height="212" aria-hidden="true"/></svg><p>Ông già Noel mang thư qua trời tuyết</p></div></dialog>
-<script src="./script.js?v=20261222-recipient-fix" defer></script>
+<dialog id="mailbox" aria-labelledby="mailboxTitle"><div class="inside">
+<h2 id="mailboxTitle">Thư đã gửi</h2>
+<form id="mailboxForm"><p>Đăng nhập tài khoản hộp thư để đọc hồi âm.</p><label for="mailboxEmail">Email</label><input id="mailboxEmail" name="email" type="email" autocomplete="username" required><label for="mailboxPassword">Mật khẩu hộp thư</label><input id="mailboxPassword" name="password" type="password" autocomplete="current-password" required><div class="actions"><button class="btn" type="submit">Đăng nhập</button></div></form>
+<section id="mailboxSigned" hidden><div class="actions"><button class="btn secondary" id="mailboxRefresh" type="button">Làm mới</button><button class="btn secondary" id="mailboxSignOut" type="button">Đăng xuất</button></div><div id="mailboxList"></div></section><p role="status" id="mailboxStatus"></p><form method="dialog"><button class="btn secondary" type="submit">Đóng</button></form></div></dialog>
+<script src="./hoi-am-config.js?v=20261222-hoi-am" defer></script>
+<script src="./script.js?v=20261222-hoi-am" defer></script>
+<script src="./hoi-am.js?v=20261222-hoi-am" defer></script>
 </body>
 </html>
