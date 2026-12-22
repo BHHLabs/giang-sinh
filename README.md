@@ -1,8 +1,8 @@
 <p align="center">
-  <a href="https://dem-giang-sinh-bhh.kh-ng-gian-l-5373.chatgpt.site"><img src="./noel-banner.png" alt="Đêm Giáng Sinh: thắp đèn cây thông và gửi một lá thư" width="100%"></a>
+  <a href="https://bhhlabs.github.io/giang-sinh/"><img src="./noel-banner.png" alt="Đêm Giáng Sinh: thắp đèn cây thông và gửi một lá thư" width="100%"></a>
 </p>
 
-<p align="center"><strong>🎄 <a href="https://dem-giang-sinh-bhh.kh-ng-gian-l-5373.chatgpt.site">Mở web tạo thiệp</a></strong></p>
+<p align="center"><strong>🎄 <a href="https://bhhlabs.github.io/giang-sinh/">Mở web tạo thiệp</a></strong></p>
 
 > Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi.
 
