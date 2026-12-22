@@ -10,6 +10,16 @@ add('ribbon','path',{d:`M${x} ${y} q${w*.47} ${h} ${w} 1`});
 for(let i=0;i<= Math.round(w/15);i++){const t=i/Math.round(w/15), a=x+w*t, b=y+2*(1-t)*t*h+t*t+2;const c=['#ffd27c','#ff8d88','#fcf2cd','#b8e4a7'][Math.floor(rand()*4)];add('lights','circle',{cx:a,cy:b,r:9,fill:c,opacity:.5,filter:'url(#haze)'});add('lights','circle',{cx:a,cy:b,r:2.5+rand()*1.5,fill:c,class:'bulb',style:`animation-delay:${-rand()*3}s`});}}
 for(let i=0;i<27;i++){const a=i*Math.PI*2/27+rand()*.11,d=52+rand()*127;add('burst','circle',{cx:280,cy:126,r:2+rand()*3,class:'burst-dot',style:`--x:${(Math.cos(a)*d).toFixed(1)}px;--y:${(Math.sin(a)*d).toFixed(1)}px;--delay:${(rand()*.23).toFixed(2)}s`});}
 const light=id('lightBtn'), scene=id('scene');let celebrateTimer;
+const artTree=id('realTree');
+if(artTree){
+ const artSource='./cay-thong-3d.webp', treeLoad=new Image();
+ treeLoad.onload=()=>{artTree.setAttribute('href',artSource);scene.classList.add('scene-art');};
+ treeLoad.src=artSource;
+ for(const [cx,cy,r] of [[280,165,3.7],[274,148,2.2],[253,282,2.6],[303,252,2.1],[320,261,2.1],[207,305,2.4],[277,324,2.6],[314,360,2.8],[351,356,2.1],[237,372,2.5],[179,401,2.8],[230,435,2.6],[279,461,3.0],[327,425,2.9],[365,406,2.7],[381,429,2.1],[199,466,2.4]]){
+  add('treeTwinkles','circle',{cx,cy,r:r*2.3,filter:'url(#haze)',style:`--delay:${-rand()*2}s`});
+  add('treeTwinkles','circle',{cx,cy,r,style:`--delay:${-rand()*2}s`});
+ }
+}
 function setTree(on){scene.classList.toggle('lit',on);clearTimeout(celebrateTimer);scene.classList.remove('celebrate');if(on){void scene.offsetWidth;scene.classList.add('celebrate');celebrateTimer=setTimeout(()=>scene.classList.remove('celebrate'),1680);}light.setAttribute('aria-pressed',String(on));light.textContent=on?'Tắt đèn cây thông':'Thắp đèn cây thông';id('sceneStatus').textContent=on?'Đèn sáng rồi. Gửi một tấm thiệp nhé!':'';}
 light.onclick=()=>setTree(!scene.classList.contains('lit'));
 const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
