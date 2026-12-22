@@ -41,6 +41,7 @@ function setTree(on){scene.classList.toggle('lit',on);clearTimeout(celebrateTime
 light.onclick=()=>setTree(!scene.classList.contains('lit'));
 const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
 const status=id('copyStatus'), preview=id('previewPng');
+let receivedLetter=null;
 const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
 function fields(){return {name:id('someone').value.trim(),from:id('from').value.trim(),wish:id('wish').value.trim()||defaultWish};}
 function wrap(ctx,text,width){
@@ -111,18 +112,19 @@ function placeOpenLetter(){
 narrowCard.addEventListener('change',placeOpenLetter);
 placeOpenLetter();
 let lastHash=null;
-function receiver(){
+function receiver({keepComposeOpen=false}={}){
  if(lastHash===location.hash)return;lastHash=location.hash;
- if(card.open)card.close();
+ if(card.open&&!keepComposeOpen)card.close();
+ receivedLetter=null;
  const hash=location.hash;
  id('composePage').hidden=hash.startsWith('#thu=');id('receivePage').hidden=!id('composePage').hidden;
- id('newCard').href=baseHere();id('replyCard').href=baseHere();card.dataset.mode=id('receivePage').hidden?'compose':'read';id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
+ card.dataset.mode=id('receivePage').hidden?'compose':'read';id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
  card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
  if(id('receivePage').hidden){openNode.hidden=true;placeOpenLetter();return;}
  setTree(false);
  const lightLetter=id('lightLetter'), openLetter=id('openLetter'), teaser=id('receiveTeaser');
  openLetter.hidden=true;placeOpenLetter();lightLetter.hidden=true;lightLetter.onclick=null;openLetter.onclick=null;
- try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
+ try{const letter=unpackLetter(hash.slice(5));receivedLetter=letter;id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
  lightLetter.hidden=false;
  lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;placeOpenLetter();openLetter.focus({preventScroll:true});if(treeSlot&&narrowCard.matches)scene.scrollIntoView({block:'start',behavior:gentleMotion.matches?'auto':'smooth'});};
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
@@ -130,7 +132,28 @@ function receiver(){
  id('openLetter').onclick=()=>{const opened=id('receiveDialog');opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('replyCard').focus({preventScroll:true});});};
  }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
 }
-receiver();addEventListener('hashchange',receiver);
+receiver();addEventListener('hashchange',()=>receiver());
+function composeFromLetter(reply){
+ const letter=reply?receivedLetter:null;
+ // Clear the incoming link without reloading inside the messaging app.
+ history.pushState(null,'',location.pathname+location.search);
+ clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';
+ receiver({keepComposeOpen:true});
+ id('someone').value=letter?.from||'';
+ id('from').value=letter?.name||'';
+ id('wish').value='';
+ id('wish').dispatchEvent(new Event('input'));
+ if(!card.open)card.showModal();
+ card.scrollTop=0;
+ id('someone').focus();
+}
+for(const [key,reply] of [['newCard',false],['replyCard',true]]){
+ const link=id(key);
+ link.addEventListener('click',event=>{
+  if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  try{composeFromLetter(reply);event.preventDefault();}catch{ /* use the home link if navigation is restricted */ }
+ });
+}
 const cvs=id('snow'),ctx=cvs.getContext('2d'), snowBtn=id('snowBtn');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!ctx, raf=0,w=0,h=0,flakes=[];
 function resize(){if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:w<600?45:85},()=>({x:rand()*w,y:rand()*h,r:.5+rand()*1.8,v:.25+rand()*.65,a:.22+rand()*.54,shift:rand()*6}));}
 function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y=(f.y+f.v)%(h+8);f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;}raf=requestAnimationFrame(draw);}
