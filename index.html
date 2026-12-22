@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b201a">
+<meta name="description" content="Thắp đèn cây thông, mở thiệp và gửi một lời chúc Giáng Sinh."><title>Đêm Giáng Sinh</title>
+<style>
+:root{color-scheme:dark;--paper:#f9ecd5;--gold:#f2ce86;--dim:#ccdbc9;--green:#0b201a;--line:#d6b87450}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 77% 43%,#204437 0, #102b23 34%,#081b16 75%);color:var(--paper);font:1rem/1.55 system-ui,sans-serif;min-height:100svh}button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffdc96;outline-offset:4px}.shell{max-width:1400px;margin:auto;padding:0 clamp(20px,5vw,80px);position:relative;z-index:1}.top,.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:22px 0;border-bottom:1px solid var(--line);color:var(--gold);font-size:.87rem;letter-spacing:.13em;text-transform:uppercase}.foot{border-top:1px solid var(--line);border-bottom:0;letter-spacing:.075em;font-size:.79rem}.mark{display:flex;gap:9px;align-items:center}.mark svg{width:18px}.frame{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);min-height:min(720px,calc(100svh - 137px));align-items:center;gap:clamp(18px,4vw,60px);padding:34px 0}.over{color:var(--gold);font-size:.85rem;letter-spacing:.17em;font-weight:700}.title{font:normal clamp(3.6rem,8.2vw,8rem)/.99 Georgia,'Times New Roman',serif;letter-spacing:-.055em;margin:14px 0 24px}.title span{display:block;color:var(--gold)}.lede{font-size:clamp(1rem,1.55vw,1.15rem);color:var(--dim);max-width:32ch;margin:0 0 24px}.actions{display:flex;flex-wrap:wrap;gap:11px}.btn,.pill{border:1px solid var(--line);border-radius:5px;min-height:46px;padding:10px 16px;color:var(--paper);background:#203b32}.btn.main{background:#f1c978;color:#23190a;border-color:#f1c978;font-weight:750}.btn:hover,.pill:hover{filter:brightness(1.13)}.pill{min-height:40px;padding:6px 10px;font-size:.78rem;letter-spacing:.02em;text-transform:none}.status{margin:14px 0 0;color:#c4d4c3;font-size:.88rem;min-height:1.55em}.illustration{margin:0;position:relative;display:grid;place-items:center;min-width:0}.illustration svg{display:block;width:100%;max-height:620px}.illustration figcaption{color:#d8d1ab;font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;text-align:center}.glow,.lights{transition:opacity .6s}.glow{opacity:0}.lights{opacity:.23}.lit .glow,.lit .lights{opacity:1}.lit .bulb{animation:twinkle 2s ease-in-out infinite alternate}@keyframes twinkle{to{opacity:.55}}#snow{width:100%;height:100%;position:fixed;inset:0;pointer-events:none;opacity:.75;z-index:0}dialog{padding:0;width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);border:1px solid #d5ae65;border-radius:11px;background:#fff3db;color:#32261c;box-shadow:0 25px 100px #00140e99;color-scheme:light}dialog::backdrop{background:#06150fbd}dialog .inside{padding:clamp(20px,5vw,34px)}dialog h2{font:normal 2.2rem/1.03 Georgia,serif;margin:8px 0 14px;color:#8a2e31}dialog p{margin:0 0 16px}dialog .over{color:#8a2e31}dialog .btn{background:#852f35;color:white;border:1px solid #852f35}dialog label{display:block;margin:13px 0 5px;font-weight:700}dialog input,dialog textarea{font:inherit;width:100%;color:#32261c;background:#fff9ec;border:1px solid #aa8e71;border-radius:4px;padding:8px}textarea{resize:vertical}dialog .actions{margin-top:15px}dialog .secondary{background:transparent;color:#6e222a}#copyStatus{min-height:1.4em;margin:9px 0 0;font-size:.87rem;color:#624b36}
+@media(max-width:720px){.frame{grid-template-columns:1fr;min-height:0;gap:0;padding:25px 0 22px}.title{font-size:clamp(3.5rem,13vw,5.25rem);margin:9px 0 14px}.title span{display:inline}.lede{margin-bottom:16px}.illustration svg{max-height:390px;margin-top:4px}.top,.foot{padding:14px 0}.foot{flex-wrap:wrap}.status{margin-top:9px}.illustration figcaption{margin-top:2px}}
+.comet{opacity:0;transform-box:view-box;transform-origin:0 0}.celebrate .comet{animation:comet 1.45s ease-out 1}.burst-dot{opacity:0;transform-box:fill-box;transform-origin:center}.celebrate .burst-dot{animation:gold-burst 1.25s cubic-bezier(.15,.66,.3,1) both;animation-delay:var(--delay)}@keyframes comet{0%{opacity:0;transform:translate(0,0)}17%{opacity:1}80%{opacity:.9}100%{opacity:0;transform:translate(-310px,150px)}}@keyframes gold-burst{0%{opacity:0;transform:translate(0,0) scale(.3)}14%{opacity:1}70%{opacity:.92}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.12)}}dialog[open] .inside{animation:card-in .35s ease-out}@keyframes card-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}dialog .hint{font-size:.85rem;color:#684c34;margin-top:10px;margin-bottom:0}.send-status{min-height:1.55em;font-size:.88rem} #previewPng{display:block;width:min(100%,280px);height:auto;margin:14px auto 0;border:1px solid #997741;border-radius:5px}#previewPng[hidden]{display:none}
+.mail-flight{position:fixed;inset:0;pointer-events:none;z-index:3;overflow:hidden;display:grid;place-items:center;background:#09231bdc;opacity:0;animation:flight-sky 2.65s ease both}.mail-flight[hidden]{display:none}.mail-flight svg{position:absolute;top:24%;left:0;width:clamp(330px,65vw,620px);height:auto;overflow:visible;filter:drop-shadow(0 0 21px #f0c47588);animation:noel-cross 2.65s linear both}.mail-flight p{margin:100px 18px 0;position:relative;font:700 clamp(1rem,4.2vw,1.32rem) Georgia,serif;color:#fae5b6;text-align:center;text-shadow:0 2px 8px #081811}.runner-legs{transform-box:fill-box;transform-origin:50% 0;animation:runner .31s ease-in-out infinite alternate}.runner-legs.back{animation-delay:-.16s}@keyframes runner{to{transform:rotate(15deg)}from{transform:rotate(-12deg)}}@keyframes flight-sky{0%,100%{opacity:0}9%,84%{opacity:1}}@keyframes noel-cross{0%{transform:translate(-105%,40px) rotate(-7deg)}39%{transform:translate(calc(48vw - 50%),0) rotate(-3deg)}64%{transform:translate(calc(58vw - 50%),-8px) rotate(-1deg)}100%{transform:translate(106vw,-73px) rotate(-9deg)}}@media(prefers-reduced-motion:reduce){.mail-flight{opacity:1}.mail-flight svg{left:50%;transform:translateX(-50%)}}
+[hidden]{display:none!important}.link-row{padding:11px 0 3px}.link-row .actions{margin-top:9px}.link-row input{font-size:.9rem}.received-text{white-space:pre-wrap;overflow-wrap:anywhere;color:#362a20;line-height:1.65}.received-sign{overflow-wrap:anywhere;color:#752d32;font-weight:700}.btn.as-link{display:inline-block;text-decoration:none;text-align:center}.received .title{font-size:clamp(3.45rem,7.1vw,6.8rem)}
+@media(max-width:370px){.title span{display:block}.actions{gap:8px}.btn{padding-inline:12px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="shell">
+<header class="top"><span class="mark"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0 16 8h-3l5 7h-7v5H9v-5H2l5-7H4z"/></svg>Thiệp mùa đông</span><button class="pill" id="snowBtn" type="button" aria-pressed="true">Tuyết: bật</button></header>
+<main class="frame">
+<section id="composePage" aria-labelledby="title"><div class="over">25 THÁNG 12</div><h1 class="title" id="title">Đêm <span>Giáng Sinh</span></h1><p class="lede">Trời ngoài cửa sổ đang có tuyết. Thắp đèn cây thông, rồi nhờ ông già Noel mang lời chúc của bạn đi nhé.</p>
+<div class="actions"><button type="button" class="btn main" id="lightBtn" aria-pressed="false">Thắp đèn cây thông</button><button type="button" class="btn" id="cardBtn">Gửi thiệp</button></div>
+<p class="status" id="sceneStatus" aria-live="polite"></p>
+</section>
+<section id="receivePage" class="received" aria-labelledby="receiveTitle" hidden><div class="over">THƯ ĐẾN ĐÊM NOEL</div><h1 class="title" id="receiveTitle">Bạn có <span>một lá thư</span></h1><p class="lede" id="receiveTeaser"></p><div class="actions"><button type="button" class="btn main" id="openLetter">Mở phong thư</button><a class="btn as-link" id="newCard">Tạo thiệp mới</a></div></section>
+<figure class="illustration" id="scene">
+<svg viewBox="0 0 560 630" role="img" aria-label="Cây thông giữa khung cửa vòm, phía dưới là những hộp quà đỏ và vàng">
+<defs>
+<linearGradient id="night" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#112c29"/><stop offset="1" stop-color="#365548"/></linearGradient>
+<radialGradient id="halo"><stop stop-color="#ffcf6a" stop-opacity=".65"/><stop offset="1" stop-color="#ffbb55" stop-opacity="0"/></radialGradient>
+<linearGradient id="pine"><stop stop-color="#143a2d"/><stop offset=".57" stop-color="#32634d"/><stop offset="1" stop-color="#0d3028"/></linearGradient>
+<linearGradient id="snowbank" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#abbb9d"/><stop offset="1" stop-color="#5b7667"/></linearGradient>
+<clipPath id="window"><path d="M68 550V267a212 212 0 0 1 424 0v283Z"/></clipPath>
+<filter id="haze"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<path d="M54 565V267a226 226 0 0 1 452 0v298Z" fill="none" stroke="#bc995d" stroke-width="1.4"/>
+<g clip-path="url(#window)">
+<rect x="68" y="55" width="424" height="497" fill="url(#night)"/>
+<circle cx="386" cy="161" r="51" fill="#efdaad" opacity=".12" filter="url(#haze)"/><circle cx="386" cy="161" r="29" fill="#f2dfb3"/>
+<path d="m68 397 62-78 43 56 64-97 58 81 55-37 50 64 50-74 42 58v180H68Z" fill="#263f36"/>
+<path d="M65 478q130-55 226-27t224-12v124H65Z" fill="url(#snowbank)"/>
+<path d="M61 516q133-41 220-16t224-4v61H62Z" fill="#d3d5b5" opacity=".38"/>
+<g id="stars" fill="#ead7a4"></g><g class="comet"><path d="M468 104 546 59 473 109Z" fill="#e3b963" opacity=".7"/><path d="M468 105 528 71" fill="none" stroke="#ffe8a4" stroke-width="2.3" stroke-linecap="round"/><circle cx="468" cy="105" r="4" fill="#fff1b3"/></g><ellipse cx="279" cy="523" rx="162" ry="18" fill="#243c33" opacity=".43"/>
+<ellipse class="glow" cx="281" cy="335" rx="209" ry="234" fill="url(#halo)"/>
+<path d="M269 428h23v88h-23Z" fill="#694631"/>
+<g id="branches" fill="url(#pine)" stroke="#173b30" stroke-linejoin="round" stroke-width="2"></g>
+<g id="ribbon" fill="none" stroke="#ddba75" stroke-width="2.2" stroke-linecap="round" opacity=".85"></g>
+<g class="lights" id="lights"></g>
+<circle class="glow" cx="280" cy="127" r="59" fill="url(#halo)"/>
+<g id="burst" fill="#ffdc89"></g><path d="m280 97 7 20 22 1-17 14 5 21-17-12-18 12 6-21-17-14 21-1Z" fill="#f5ce77" stroke="#fff2b4" stroke-width="2"/>
+<g transform="translate(131 493)"><path d="m0 8 14-11h55l-9 11Z" fill="#c9695d"/><rect y="8" width="60" height="39" fill="#982f39"/><path d="m60 8 9-11v36l-9 14Z" fill="#692330"/><path d="M26 8h9v39h-9zm-26 12h60v6H0z" fill="#eac183"/><path d="M30 8C1-7 22-13 30 8c14-22 34-12 0 0Z" fill="none" stroke="#f2d498" stroke-width="3"/></g>
+<g transform="translate(360 508)"><rect width="51" height="34" rx="2" fill="#d4a34c"/><rect x="-3" y="-4" width="57" height="11" rx="2" fill="#edbe67"/><path d="M22-4h8v38h-8zm-22 17h51v6H0z" fill="#914047"/><path d="M26-4C2-17 19-23 26-4c12-20 26-14 0 0Z" fill="none" stroke="#914047" stroke-width="3"/></g>
+</g><path d="M68 550V267a212 212 0 0 1 424 0v283Z" fill="none" stroke="#d0aa6e" stroke-width="2"/>
+<path d="M45 565h470m-440 13h410" fill="none" stroke="#d0aa6e" opacity=".55"/>
+</svg>
+<figcaption>Đêm tuyết bên khung cửa</figcaption>
+</figure>
+</main>
+<footer class="foot"><span>Giáng Sinh 2026</span><span>Một tấm thiệp từ Mầm</span></footer>
+</div>
+<dialog id="card" aria-labelledby="cardTitle"><div class="inside" id="composeDialog">
+<div class="over">THIỆP CỦA BẠN</div><h2 id="cardTitle">Gửi lời chúc Giáng Sinh</h2>
+<p>Viết lời chúc, tạo link rồi gửi cho người nhận. Không cần đăng nhập.</p>
+<label for="someone">Tên người nhận</label><input id="someone" maxlength="60" placeholder="Ví dụ: Minh" autocomplete="off">
+<label for="from">Tên người gửi <small>(không bắt buộc)</small></label><input id="from" maxlength="60" placeholder="Ví dụ: Minh" autocomplete="off"><label for="wish">Lời chúc</label><textarea id="wish" rows="3" maxlength="360" placeholder="Chúc bạn một mùa Giáng Sinh thật ấm áp!"></textarea>
+<div class="actions"><button class="btn" type="button" id="linkBtn">Tạo link thiệp</button><button class="btn secondary" type="button" id="sendBtn">Chia sẻ ảnh</button><button class="btn secondary" type="button" id="saveBtn">Tải ảnh PNG</button><button class="btn secondary" type="button" id="previewBtn" aria-controls="previewPng" aria-expanded="false">Xem trước</button><button class="btn secondary" type="button" id="copyBtn">Chép lời chúc</button><form method="dialog"><button type="submit" class="btn secondary">Đóng thiệp</button></form></div>
+<div class="link-row" id="linkRow" hidden><label for="letterLink">Link thiệp</label><input id="letterLink" readonly inputmode="none"><div class="actions"><button class="btn" type="button" id="shareLink">Chia sẻ link</button><button class="btn secondary" type="button" id="copyLink">Chép link</button><a class="btn secondary as-link" id="testLink" target="_blank" rel="noopener noreferrer">Mở thử link</a></div></div>
+<p class="hint">Nội dung nằm trong link và không được lưu vào cơ sở dữ liệu. Ai có link đều xem được, nên đừng ghi thông tin nhạy cảm.</p><img id="previewPng" alt="Bản xem trước tấm thiệp Giáng Sinh" hidden><p id="copyStatus" class="send-status" aria-live="polite"></p>
+</div>
+<div class="inside" id="receiveDialog" hidden><div class="over">BƯU ĐIỆN BẮC CỰC</div><h2 id="receivedTitle">Giáng Sinh an lành!</h2><p class="received-text" id="receivedWish"></p><p class="received-sign" id="receivedFrom"></p><div class="actions"><form method="dialog"><button type="submit" class="btn">Đóng thư</button></form></div></div>
+<div class="mail-flight" id="mailFlight" hidden aria-hidden="true">
+<svg viewBox="0 0 610 200" aria-hidden="true"><defs><g id="deer-mail">
+<path d="M66 84q3-26 22-36L99 61 84 89Z" fill="#b97a49"/>
+<ellipse cx="48" cy="89" rx="28" ry="17" fill="#bc8150"/><path d="M25 81 12 68l8 22Z" fill="#f5deab"/><path d="M75 73q12-12 13-28l9-4 13 7 4 8-15 5-11 14Z" fill="#d7955b"/><path d="m88 49-9-12 12 5 5-9 4 10" fill="#a46b3d"/><path d="m95 40-3-18-8-12m8 12-13-1m16 20 10-18 1-13m-1 13 11-5" fill="none" stroke="#f0d2a0" stroke-width="3" stroke-linecap="round"/><circle cx="104" cy="50" r="2.1" fill="#21170f"/><circle cx="113" cy="55" r="4" fill="#ee6e6b"/>
+<g fill="none" stroke="#b77b4a" stroke-width="6" stroke-linecap="round"><path class="runner-legs" d="m65 96 11 20 15 8m-22-26 2 19 16 9"/><path class="runner-legs back" d="m32 99-7 18-15 8m31-24-11 25-15 5"/></g><path d="m82 60 8 10" stroke="#bd3f47" stroke-width="5"/><circle cx="87" cy="69" r="3" fill="#ffe092"/>
+</g></defs>
+<g fill="#eac478"><circle cx="21" cy="125" r="3"/><circle cx="42" cy="98" r="5"/><circle cx="69" cy="142" r="4"/><circle cx="92" cy="110" r="3"/><circle cx="121" cy="151" r="5"/></g>
+<path d="M217 90q87 37 164-12m-157 16q152 46 275-16" fill="none" stroke="#eed099" stroke-width="2"/>
+<use href="#deer-mail" x="338" y="38"/><use href="#deer-mail" x="450" y="19"/>
+<path d="M124 111q40 28 117 11l39-28-13 26q-21 25-64 29h-54q-30-4-37-33Z" fill="#a32736" stroke="#ffc975" stroke-width="3"/>
+<path d="M128 145q12 17 44 17h71q28 0 36-18m-123 0-4 14m80-17 3 18" fill="none" stroke="#efc06a" stroke-width="5" stroke-linecap="round"/>
+<path d="M172 124q-10-26 6-40l21-10 20 12 14 25-18 13Z" fill="#d9454a"/><path d="m210 93 21-3 10 5-2 7-27 1Z" fill="#e35450"/><circle cx="239" cy="96" r="6" fill="#fbedcb"/><path d="m175 111 31 2" stroke="#372922" stroke-width="7"/><path d="M186 70q-5-17 17-23 16-3 21 22l-11 15-11 12-13-6Z" fill="#fff0d3"/><path d="M190 61q10-6 22 0v11l-6 8-11-3-6-8Z" fill="#e9a67e"/><circle cx="208" cy="65" r="1.8" fill="#39231a"/><path d="M184 59q1-27 31-26l11 9-13 4 6 13Z" fill="#c83a47"/><path d="m184 59 36-1" stroke="#fff0d3" stroke-width="6" stroke-linecap="round"/><circle cx="227" cy="42" r="6" fill="#fff0d3"/>
+<g transform="translate(116 78) rotate(-9 25 17)"><rect width="53" height="35" rx="4" fill="#fbebcb" stroke="#e3b56d" stroke-width="2"/><path d="m3 5 23 16L50 5M3 32l17-15m30 15L33 17" fill="none" stroke="#b88950" stroke-width="1.8"/><circle cx="26" cy="20" r="5" fill="#a92f40"/></g>
+</svg><p>Ông già Noel mang thư qua trời tuyết</p></div></dialog>
+<script>
+'use strict';
+const id=x=>document.getElementById(x), ns='http://www.w3.org/2000/svg';
+function add(parent,name,attrs){const el=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);id(parent).append(el);return el;}
+let seed=91283;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
+for(let i=0;i<77;i++)add('stars','circle',{cx:68+rand()*425,cy:65+rand()*381,r:.5+rand()*1.65,opacity:.22+rand()*.61});
+const tiers=[[344,149,482],[306,132,448],[273,113,411],[242,96,374],[212,78,331],[185,61,286],[162,43,244],[135,30,207]];
+for(const [top,w,b] of tiers){const m=280;add('branches','path',{d:`M${m} ${top} Q${m-w*.26} ${b-45} ${m-w} ${b-8} Q${m-w*.78} ${b+2} ${m-w*.58} ${b-8} L${m-w*.66} ${b+1} Q${m-w*.39} ${b+12} ${m-w*.18} ${b-1} L${m-w*.26} ${b+10} Q${m} ${b+21} ${m+w*.29} ${b+7} L${m+w*.18} ${b-1} Q${m+w*.5} ${b+11} ${m+w*.65} ${b} L${m+w*.59} ${b-7} Q${m+w*.85} ${b+3} ${m+w} ${b-9} Q${m+w*.30} ${b-52} ${m} ${top}Z`});}
+for(const [x,y,w,h] of [[250,190,61,25],[232,243,101,33],[212,299,143,37],[191,357,181,39],[163,415,234,30]]){
+add('ribbon','path',{d:`M${x} ${y} q${w*.47} ${h} ${w} 1`});
+for(let i=0;i<= Math.round(w/15);i++){const t=i/Math.round(w/15), a=x+w*t, b=y+2*(1-t)*t*h+t*t+2;const c=['#ffd27c','#ff8d88','#fcf2cd','#b8e4a7'][Math.floor(rand()*4)];add('lights','circle',{cx:a,cy:b,r:9,fill:c,opacity:.5,filter:'url(#haze)'});add('lights','circle',{cx:a,cy:b,r:2.5+rand()*1.5,fill:c,class:'bulb',style:`animation-delay:${-rand()*3}s`});}}
+for(let i=0;i<27;i++){const a=i*Math.PI*2/27+rand()*.11,d=52+rand()*127;add('burst','circle',{cx:280,cy:126,r:2+rand()*3,class:'burst-dot',style:`--x:${(Math.cos(a)*d).toFixed(1)}px;--y:${(Math.sin(a)*d).toFixed(1)}px;--delay:${(rand()*.23).toFixed(2)}s`});}
+const light=id('lightBtn'), scene=id('scene');let celebrateTimer;
+light.onclick=()=>{const on=scene.classList.toggle('lit');clearTimeout(celebrateTimer);scene.classList.remove('celebrate');if(on){void scene.offsetWidth;scene.classList.add('celebrate');celebrateTimer=setTimeout(()=>scene.classList.remove('celebrate'),1680);}light.setAttribute('aria-pressed',String(on));light.textContent=on?'Tắt đèn cây thông':'Thắp đèn cây thông';id('sceneStatus').textContent=on?'Đèn sáng rồi. Đèn sáng rồi. Gửi một tấm thiệp nhé!':'';};
+const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
+const status=id('copyStatus'), preview=id('previewPng');
+const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
+function fields(){return {name:id('someone').value.trim(),from:id('from').value.trim(),wish:id('wish').value.trim()||defaultWish};}
+function wrap(ctx,text,width){
+ return text.split(/\n/).flatMap(par=>{const lines=[];let line='';
+ for(const word of par.split(/\s+/)){if(!word)continue;const n=line?line+' '+word:word;
+ if(ctx.measureText(n).width<=width){line=n;continue;}if(line){lines.push(line);line='';}
+ for(const char of word){if(line&&ctx.measureText(line+char).width>width){lines.push(line);line='';}line+=char;}
+ }lines.push(line);return lines;});
+}
+function renderCard(){
+ const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=1500;
+ const c=out.getContext('2d');if(!c)throw Error('canvas unavailable');
+ const g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#102922');g.addColorStop(.53,'#183d31');g.addColorStop(1,'#0a211b');c.fillStyle=g;c.fillRect(0,0,1200,1500);
+ c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,1412);c.lineWidth=1.5;c.strokeRect(62,62,1076,1376);
+ for(let i=1;i<120;i++){const x=83+(i*167%1034),y=79+(i*i*89%1341);if(y>480&&y<1240&&x>135&&x<1065)continue;c.fillStyle=i%3?'#f4dfaa88':'#f4dfaa';c.beginPath();c.arc(x,y,i%4+1,0,Math.PI*2);c.fill();}
+ const glow=c.createRadialGradient(600,245,12,600,245,230);glow.addColorStop(0,'#e8b95759');glow.addColorStop(1,'#e8b95700');c.fillStyle=glow;c.fillRect(330,12,540,510);
+ function poly(coords,fill){c.fillStyle=fill;c.beginPath();coords.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
+ c.fillStyle='#a67d4f';c.fillRect(587,326,26,29);
+ for(let i=0;i<3;i++){const half=108-i*27,base=330-i*56;poly([[600,base-126],[600-half,base],[600,base-11],[600+half,base]],['#417253','#548661','#76a379'][i]);}
+ poly(Array.from({length:10},(_,i)=>{const a=-Math.PI/2+i*Math.PI/5,r=i%2?13:29;return[600+Math.cos(a)*r,130+Math.sin(a)*r];}),'#ffd981');
+ c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eac989';c.font='bold 26px system-ui,sans-serif';c.fillText('THIỆP MÙA ĐÔNG',600,415);
+ c.font='88px Georgia, serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
+ c.strokeStyle='#dab46870';c.lineWidth=2;c.beginPath();c.moveTo(310,582);c.lineTo(890,582);c.stroke();
+ c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];let y=654;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
+ const paragraphs=wish.split(/\n/).map(x=>x.trim()).filter(Boolean);const readable=paragraphs.length>5?[...paragraphs.slice(0,4),paragraphs.slice(4).join(' ')].join('\n'):paragraphs.join('\n');
+ let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115-y||size<=27)break;size-=2;}while(true);
+ c.fillStyle='#fff1d5';for(const line of lines){c.fillText(line,600,y);y+=size*1.42;}
+ c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+i*43));
+ c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360);
+ return out.toDataURL('image/png');
+}
+function saveCard(url){const file=pngFile(url), href=URL.createObjectURL(file), link=document.createElement('a');link.href=href;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),15000);}
+function pngFile(url){const raw=atob(url.split(',')[1]);return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'Thiep-Giang-Sinh.png',{type:'image/png'});}
+function hidePreview(){preview.hidden=true;preview.removeAttribute('src');id('previewBtn').setAttribute('aria-expanded','false');id('previewBtn').textContent='Xem trước';}
+for(const k of ['someone','from','wish'])id(k).addEventListener('input',()=>{hidePreview();id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');status.textContent='';});
+id('previewBtn').onclick=()=>{try{if(!preview.hidden){hidePreview();return;}preview.src=renderCard();preview.hidden=false;id('previewBtn').setAttribute('aria-expanded','true');id('previewBtn').textContent='Ẩn xem trước';preview.scrollIntoView({block:'nearest'});}catch{status.textContent='Máy này không vẽ được thiệp. Bạn vẫn có thể chép lời chúc.';}};
+const flight=id('mailFlight');let flightTimer;
+function playMailFlight(){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;},2680);}
+card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;});
+id('saveBtn').onclick=()=>{try{saveCard(renderCard());playMailFlight();status.textContent='Đã yêu cầu tải ảnh PNG. Bạn có thể đính kèm ảnh khi gửi.';}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
+id('sendBtn').onclick=async()=>{try{const url=renderCard(),file=pngFile(url);if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Thiệp Giáng Sinh'});playMailFlight();status.textContent='Đã chuyển thiệp sang ứng dụng bạn chọn.';}catch(e){status.textContent=e.name==='AbortError'?'Đã đóng bảng chia sẻ.':'Chia sẻ không thành công. Bạn bấm Tải ảnh PNG để gửi thủ công nhé.';}}else{saveCard(url);playMailFlight();status.textContent='Máy này không chia sẻ ảnh trực tiếp. Bạn đính kèm ảnh PNG vừa tải trong ứng dụng nhắn tin nhé.';}}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
+id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
+const siteHome='https://dem-giang-sinh-bhh.kh-ng-gian-l-5373.chatgpt.site/';
+function baseHere(){return location.protocol==='file:'?siteHome:location.origin+location.pathname;}
+function packLetter(data){const bytes=new TextEncoder().encode(JSON.stringify(data));return btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unpackLetter(encoded){
+ if(!/^[a-zA-Z0-9_-]{1,4096}$/.test(encoded))throw Error('bad link');
+ const bytes=Uint8Array.from(atob(encoded.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+ const r=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ if(!r||typeof r.name!=='string'||r.name.length>60||typeof r.from!=='string'||r.from.length>60||typeof r.wish!=='string'||!r.wish.trim()||r.wish.length>360)throw Error('bad letter');
+ return r;
+}
+async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
+id('linkBtn').onclick=()=>{const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(fields());id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();};
+id('copyLink').onclick=copyOwnLink;
+id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
+let lastHash=null;
+function receiver(){
+ if(lastHash===location.hash)return;lastHash=location.hash;
+ if(card.open)card.close();
+ const hash=location.hash;
+ id('composePage').hidden=hash.startsWith('#thu=');id('receivePage').hidden=!id('composePage').hidden;
+ id('newCard').href=baseHere();id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
+ card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
+ if(id('receivePage').hidden)return;
+ try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';id('receiveTeaser').textContent=letter.name?'Ông già Noel mang thư đến cho '+letter.name+'.':'Ông già Noel vừa mang một lá thư đến.';
+ id('openLetter').hidden=false;id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
+ id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
+ id('openLetter').onclick=()=>{card.showModal();playMailFlight();};
+ }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
+}
+receiver();addEventListener('hashchange',receiver);
+const cvs=id('snow'),ctx=cvs.getContext('2d'), snowBtn=id('snowBtn');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!ctx, raf=0,w=0,h=0,flakes=[];
+function resize(){if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:w<600?45:85},()=>({x:rand()*w,y:rand()*h,r:.5+rand()*1.8,v:.25+rand()*.65,a:.22+rand()*.54,shift:rand()*6}));}
+function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y=(f.y+f.v)%(h+8);f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;}raf=requestAnimationFrame(draw);}
+function toggleSnow(){snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
+addEventListener('resize',resize);document.addEventListener('visibilitychange',toggleSnow);snowBtn.onclick=()=>{snowOn=!snowOn&&!!ctx;toggleSnow();};resize();toggleSnow();
+</script>
+</body>
+</html>
