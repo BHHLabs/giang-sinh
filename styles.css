@@ -47,3 +47,21 @@
 .letter-grounding ellipse{visibility:hidden}
 .letter-sky.letter-cabin .letter-cabin-shadow,.letter-sky.letter-snowman .letter-snowman-shadow{visibility:visible}
 .letter-label{top:9px;left:11px;line-height:1.35;font-size:.68rem;letter-spacing:.075em;padding:4px 6px;background:#0a281fb8}
+
+.letter-sky-motion,.letter-flakes{pointer-events:none}
+.letter-sky-motion{opacity:0}
+.letter-card.unfold .letter-sky-motion{opacity:1}
+.letter-beams{opacity:.33;transform-origin:475px 55px}
+.letter-card.unfold .letter-beams{animation:letter-rays 5.2s ease-in-out infinite alternate}
+.letter-comet{opacity:0}
+.letter-card.unfold .letter-comet{animation:letter-falling-star 7s ease-out .3s infinite}
+.letter-card.unfold .letter-comet-small{animation:letter-small-star 10s ease-out 2.3s infinite}
+.letter-flakes{opacity:0}
+.letter-card.unfold .letter-flakes{opacity:.9}
+.letter-card.unfold .letter-flakes circle{animation:letter-snow var(--flake-speed) linear var(--flake-delay) infinite both}
+.letter-snow-muted .letter-flakes{display:none}
+@keyframes letter-rays{from{opacity:.22;transform:rotate(-2deg)}to{opacity:.46;transform:rotate(3deg)}}
+@keyframes letter-falling-star{0%{opacity:0;transform:translate(70px,-20px)}3%,10%{opacity:.93}18%,100%{opacity:0;transform:translate(-265px,78px)}}
+@keyframes letter-small-star{0%{opacity:0;transform:translate(45px,-23px)}4%,9%{opacity:.72}17%,100%{opacity:0;transform:translate(-166px,42px)}}
+@keyframes letter-snow{0%{opacity:0;transform:translate(0,-64px)}16%{opacity:.7}74%{opacity:.88}100%{opacity:0;transform:translate(var(--flake-drift),53px)}}
+@media(prefers-reduced-motion:reduce){.letter-card.unfold .letter-flakes,.letter-comet{display:none}.letter-card.unfold .letter-beams{opacity:.25}}
