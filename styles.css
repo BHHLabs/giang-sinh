@@ -96,3 +96,13 @@
 }
 .letter-paper h2{font-weight:750;line-height:1.22}
 .letter-paper .received-text{line-height:1.65}
+
+
+/* Use a bundled Vietnamese font even during the opening animation. */
+@font-face{font-family:"Noel VI";font-style:normal;font-weight:400;font-display:swap;src:url("./Noel-VI-Regular.woff") format("woff")}
+@font-face{font-family:"Noel VI";font-style:normal;font-weight:700;font-display:swap;src:url("./Noel-VI-Bold.woff") format("woff")}
+body,.mail-flight p,.letter-paper h2,.letter-paper .received-text,.letter-paper .received-sign{
+ font-family:"Noel VI","Segoe UI",Arial,sans-serif;
+}
+.mail-flight p,#snowBtn,.illustration figcaption,.letter-kicker,.letter-label{letter-spacing:normal}
+.mail-flight p{line-height:1.5}
