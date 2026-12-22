@@ -12,8 +12,8 @@ for(let i=0;i<27;i++){const a=i*Math.PI*2/27+rand()*.11,d=52+rand()*127;add('bur
 const light=id('lightBtn'), scene=id('scene');let celebrateTimer;
 const artTree=id('realTree');
 if(artTree){
- const artSource='./cay-thong-3d.webp', treeLoad=new Image();
- treeLoad.onload=()=>{artTree.setAttribute('href',artSource);scene.classList.add('scene-art');};
+ const artSource='./cay-thong-moi.webp', treeLoad=new Image();
+ treeLoad.onload=()=>{artTree.setAttribute('href',artSource);scene.classList.add('scene-art','scene-tree2');};
  treeLoad.src=artSource;
  for(const [cx,cy,r] of [[280,165,3.7],[274,148,2.2],[253,282,2.6],[303,252,2.1],[320,261,2.1],[207,305,2.4],[277,324,2.6],[314,360,2.8],[351,356,2.1],[237,372,2.5],[179,401,2.8],[230,435,2.6],[279,461,3.0],[327,425,2.9],[365,406,2.7],[381,429,2.1],[199,466,2.4]]){
   add('treeTwinkles','circle',{cx,cy,r:r*2.3,filter:'url(#haze)',style:`--delay:${-rand()*2}s`});

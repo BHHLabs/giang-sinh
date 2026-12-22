@@ -17,3 +17,5 @@
 .scene-art.lit #treeTwinkles{opacity:1}
 .scene-art.lit #treeTwinkles circle{animation:tree-spark 1.9s ease-in-out infinite alternate;animation-delay:var(--delay)}
 @keyframes tree-spark{0%{opacity:.15}72%,100%{opacity:.93}}
+
+.scene-art.scene-tree2 #vectorGifts{display:none}
