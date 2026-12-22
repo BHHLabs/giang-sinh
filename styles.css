@@ -19,3 +19,20 @@
 @keyframes tree-spark{0%{opacity:.15}72%,100%{opacity:.93}}
 
 .scene-art.scene-tree2 #vectorGifts{display:none}
+
+#nightArtwork,#snowArtwork,#sleighArtwork,#sleighTrail{visibility:hidden;pointer-events:none}
+.scene-sky #nightArtwork,.scene-snow #snowArtwork,.sleigh-art #sleighArtwork,.trail-art #sleighTrail{visibility:visible}
+.scene-sky #vectorSky,.scene-snow #vectorSnow,.sleigh-art #sleighVector{display:none}
+.scene-sky #stars{opacity:.38}
+.sky-credit{font-size:.75rem;color:#c9d5c3;margin-top:4px}
+#ribbonArtwork{opacity:0;pointer-events:none;transition:opacity .65s}
+.scene-ribbon.lit #ribbonArtwork{opacity:.68;animation:ribbon-breathe 3.3s ease-in-out infinite alternate}
+.scene-ribbon.lit.celebrate #ribbonArtwork{animation:ribbon-enter 1.25s ease both}
+.trail-art #sleighTrail{opacity:.83;animation:trail-breathe .7s ease-in-out infinite alternate}
+@keyframes ribbon-enter{0%{opacity:0}60%{opacity:.89}100%{opacity:.68}}
+@keyframes ribbon-breathe{from{opacity:.63}to{opacity:.77}}
+@keyframes trail-breathe{from{opacity:.55}to{opacity:.88}}
+
+.top-controls{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
+#musicBtn[aria-pressed="true"]{background:#e8c37c;color:#202717;border-color:#e8c37c}
+@media(max-width:380px){.top .mark{font-size:.72rem;letter-spacing:.07em}.top-controls .pill{padding-inline:7px}}

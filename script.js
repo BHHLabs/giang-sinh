@@ -10,6 +10,17 @@ add('ribbon','path',{d:`M${x} ${y} q${w*.47} ${h} ${w} 1`});
 for(let i=0;i<= Math.round(w/15);i++){const t=i/Math.round(w/15), a=x+w*t, b=y+2*(1-t)*t*h+t*t+2;const c=['#ffd27c','#ff8d88','#fcf2cd','#b8e4a7'][Math.floor(rand()*4)];add('lights','circle',{cx:a,cy:b,r:9,fill:c,opacity:.5,filter:'url(#haze)'});add('lights','circle',{cx:a,cy:b,r:2.5+rand()*1.5,fill:c,class:'bulb',style:`animation-delay:${-rand()*3}s`});}}
 for(let i=0;i<27;i++){const a=i*Math.PI*2/27+rand()*.11,d=52+rand()*127;add('burst','circle',{cx:280,cy:126,r:2+rand()*3,class:'burst-dot',style:`--x:${(Math.cos(a)*d).toFixed(1)}px;--y:${(Math.sin(a)*d).toFixed(1)}px;--delay:${(rand()*.23).toFixed(2)}s`});}
 const light=id('lightBtn'), scene=id('scene');let celebrateTimer;
+function loadSceneAsset(target,source,owner,className,ready){
+ const el=id(target);if(!el||!owner)return;
+ const loader=new Image();
+ loader.onload=()=>{el.setAttribute('href',source);owner.classList.add(className);if(ready)ready();};
+ loader.src=source;
+}
+loadSceneAsset('nightArtwork','./troi-cuc-quang.webp',scene,'scene-sky',()=>{const credit=id('skyCredit');if(credit)credit.hidden=false;});
+loadSceneAsset('snowArtwork','./mat-tuyet.webp',scene,'scene-snow');
+loadSceneAsset('ribbonArtwork','./dai-sang-cay-thong.webp',scene,'scene-ribbon');
+loadSceneAsset('sleighArtwork','./xe-tuan-loc.webp',id('mailFlight'),'sleigh-art');
+loadSceneAsset('sleighTrail','./duoi-sang-noel.webp',id('mailFlight'),'trail-art');
 const artTree=id('realTree');
 if(artTree){
  const artSource='./cay-thong-moi.webp', treeLoad=new Image();
@@ -119,3 +130,11 @@ function resize(){if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=inner
 function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y=(f.y+f.v)%(h+8);f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;}raf=requestAnimationFrame(draw);}
 function toggleSnow(){snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
 addEventListener('resize',resize);document.addEventListener('visibilitychange',toggleSnow);snowBtn.onclick=()=>{snowOn=!snowOn&&!!ctx;toggleSnow();};resize();toggleSnow();
+
+const music=id('winterMusic'), musicButton=id('musicBtn');
+if(music&&musicButton){
+ music.volume=.58;
+ function syncMusic(){const on=!music.paused;musicButton.setAttribute('aria-pressed',String(on));musicButton.textContent=on?'Tắt nhạc':'Bật nhạc';}
+ music.addEventListener('play',syncMusic);music.addEventListener('pause',syncMusic);
+ musicButton.onclick=async()=>{if(!music.paused){music.pause();return;}try{await music.play();}catch{musicButton.setAttribute('aria-pressed','false');musicButton.textContent='Thử lại nhạc';}};
+}
