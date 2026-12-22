@@ -14,7 +14,7 @@
 <div class="actions"><button type="button" class="btn main" id="lightBtn" aria-pressed="false">Thắp đèn cây thông</button><button type="button" class="btn" id="cardBtn">Gửi thiệp</button></div>
 <p class="status" id="sceneStatus" aria-live="polite"></p>
 </section>
-<section id="receivePage" class="received" aria-labelledby="receiveTitle" hidden><div class="over">THƯ ĐẾN ĐÊM NOEL</div><h1 class="title" id="receiveTitle">Bạn có <span>một lá thư</span></h1><p class="lede" id="receiveTeaser"></p><div class="actions"><button type="button" class="btn main" id="openLetter">Mở phong thư</button><a class="btn as-link" id="newCard">Tạo thiệp mới</a></div></section>
+<section id="receivePage" class="received" aria-labelledby="receiveTitle" hidden><div class="over">THƯ ĐẾN ĐÊM NOEL</div><h1 class="title" id="receiveTitle">Bạn có <span>một lá thư</span></h1><p class="lede" id="receiveTeaser"></p><div class="actions"><button type="button" class="btn main" id="lightLetter">Thắp sáng cây thông</button><button type="button" class="btn main" id="openLetter" hidden>Mở phong thư</button><a class="btn as-link" id="newCard">Tạo thiệp mới</a></div></section>
 <figure class="illustration" id="scene">
 <svg viewBox="0 0 560 630" role="img" aria-label="Cây thông giữa khung cửa vòm, phía dưới là những hộp quà đỏ và vàng">
 <defs>
@@ -53,8 +53,8 @@
 <dialog id="card" aria-labelledby="cardTitle"><div class="inside" id="composeDialog">
 <div class="over">THIỆP CỦA BẠN</div><h2 id="cardTitle">Gửi lời chúc Giáng Sinh</h2>
 <p>Viết lời chúc, tạo link rồi gửi cho người nhận. Không cần đăng nhập.</p>
-<label for="someone">Tên người nhận</label><input id="someone" maxlength="60" placeholder="Ví dụ: Minh" autocomplete="off">
-<label for="from">Tên người gửi <small>(không bắt buộc)</small></label><input id="from" maxlength="60" placeholder="Ví dụ: Minh" autocomplete="off"><label for="wish">Lời chúc</label><textarea id="wish" rows="3" maxlength="360" placeholder="Chúc bạn một mùa Giáng Sinh thật ấm áp!"></textarea>
+<label for="someone">Tên người nhận</label><input id="someone" maxlength="60" placeholder="Ví dụ: Mầm" autocomplete="off">
+<label for="from">Tên người gửi <small>(không bắt buộc)</small></label><input id="from" maxlength="60" placeholder="Ví dụ: Mầm" autocomplete="off"><label for="wish">Lời chúc</label><textarea id="wish" rows="3" maxlength="360" placeholder="Ví dụ: Chúc Mầm một mùa Giáng Sinh thật ấm áp!"></textarea>
 <div class="actions"><button class="btn" type="button" id="linkBtn">Tạo link thiệp</button><button class="btn secondary" type="button" id="sendBtn">Chia sẻ ảnh</button><button class="btn secondary" type="button" id="saveBtn">Tải ảnh PNG</button><button class="btn secondary" type="button" id="previewBtn" aria-controls="previewPng" aria-expanded="false">Xem trước</button><button class="btn secondary" type="button" id="copyBtn">Chép lời chúc</button><form method="dialog"><button type="submit" class="btn secondary">Đóng thiệp</button></form></div>
 <div class="link-row" id="linkRow" hidden><label for="letterLink">Link thiệp</label><input id="letterLink" readonly inputmode="none"><div class="actions"><button class="btn" type="button" id="shareLink">Chia sẻ link</button><button class="btn secondary" type="button" id="copyLink">Chép link</button><a class="btn secondary as-link" id="testLink" target="_blank" rel="noopener noreferrer">Mở thử link</a></div></div>
 <p class="hint">Nội dung nằm trong link và không được lưu vào cơ sở dữ liệu. Ai có link đều xem được, nên đừng ghi thông tin nhạy cảm.</p><img id="previewPng" alt="Bản xem trước tấm thiệp Giáng Sinh" hidden><p id="copyStatus" class="send-status" aria-live="polite"></p>

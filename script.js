@@ -10,7 +10,8 @@ add('ribbon','path',{d:`M${x} ${y} q${w*.47} ${h} ${w} 1`});
 for(let i=0;i<= Math.round(w/15);i++){const t=i/Math.round(w/15), a=x+w*t, b=y+2*(1-t)*t*h+t*t+2;const c=['#ffd27c','#ff8d88','#fcf2cd','#b8e4a7'][Math.floor(rand()*4)];add('lights','circle',{cx:a,cy:b,r:9,fill:c,opacity:.5,filter:'url(#haze)'});add('lights','circle',{cx:a,cy:b,r:2.5+rand()*1.5,fill:c,class:'bulb',style:`animation-delay:${-rand()*3}s`});}}
 for(let i=0;i<27;i++){const a=i*Math.PI*2/27+rand()*.11,d=52+rand()*127;add('burst','circle',{cx:280,cy:126,r:2+rand()*3,class:'burst-dot',style:`--x:${(Math.cos(a)*d).toFixed(1)}px;--y:${(Math.sin(a)*d).toFixed(1)}px;--delay:${(rand()*.23).toFixed(2)}s`});}
 const light=id('lightBtn'), scene=id('scene');let celebrateTimer;
-light.onclick=()=>{const on=scene.classList.toggle('lit');clearTimeout(celebrateTimer);scene.classList.remove('celebrate');if(on){void scene.offsetWidth;scene.classList.add('celebrate');celebrateTimer=setTimeout(()=>scene.classList.remove('celebrate'),1680);}light.setAttribute('aria-pressed',String(on));light.textContent=on?'Tắt đèn cây thông':'Thắp đèn cây thông';id('sceneStatus').textContent=on?'Đèn sáng rồi. Đèn sáng rồi. Gửi một tấm thiệp nhé!':'';};
+function setTree(on){scene.classList.toggle('lit',on);clearTimeout(celebrateTimer);scene.classList.remove('celebrate');if(on){void scene.offsetWidth;scene.classList.add('celebrate');celebrateTimer=setTimeout(()=>scene.classList.remove('celebrate'),1680);}light.setAttribute('aria-pressed',String(on));light.textContent=on?'Tắt đèn cây thông':'Thắp đèn cây thông';id('sceneStatus').textContent=on?'Đèn sáng rồi. Gửi một tấm thiệp nhé!':'';}
+light.onclick=()=>setTree(!scene.classList.contains('lit'));
 const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
 const status=id('copyStatus'), preview=id('previewPng');
 const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
@@ -78,8 +79,13 @@ function receiver(){
  id('newCard').href=baseHere();id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
  card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
  if(id('receivePage').hidden)return;
- try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';id('receiveTeaser').textContent=letter.name?'Ông già Noel mang thư đến cho '+letter.name+'.':'Ông già Noel vừa mang một lá thư đến.';
- id('openLetter').hidden=false;id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
+ setTree(false);
+ const lightLetter=id('lightLetter'), openLetter=id('openLetter'), teaser=id('receiveTeaser');
+ openLetter.hidden=true;lightLetter.hidden=true;lightLetter.onclick=null;openLetter.onclick=null;
+ try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
+ lightLetter.hidden=false;
+ lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;openLetter.focus();};
+ id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
  id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
  id('openLetter').onclick=()=>{card.showModal();playMailFlight();};
  }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
