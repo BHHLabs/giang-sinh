@@ -134,13 +134,27 @@ receiver();addEventListener('hashchange',receiver);
 const cvs=id('snow'),ctx=cvs.getContext('2d'), snowBtn=id('snowBtn');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!ctx, raf=0,w=0,h=0,flakes=[];
 function resize(){if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:w<600?45:85},()=>({x:rand()*w,y:rand()*h,r:.5+rand()*1.8,v:.25+rand()*.65,a:.22+rand()*.54,shift:rand()*6}));}
 function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y=(f.y+f.v)%(h+8);f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;}raf=requestAnimationFrame(draw);}
-function toggleSnow(){card.classList.toggle('letter-snow-muted',!snowOn);snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
+function toggleSnow(){scene.classList.toggle('tree-snow-muted',!snowOn);card.classList.toggle('letter-snow-muted',!snowOn);snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
 addEventListener('resize',resize);document.addEventListener('visibilitychange',toggleSnow);snowBtn.onclick=()=>{snowOn=!snowOn&&!!ctx;toggleSnow();};resize();toggleSnow();
 
 const music=id('winterMusic'), musicButton=id('musicBtn');
 if(music&&musicButton){
  music.volume=.58;
  function syncMusic(){const on=!music.paused;musicButton.setAttribute('aria-pressed',String(on));musicButton.textContent=on?'Tắt nhạc':'Bật nhạc';}
- music.addEventListener('play',syncMusic);music.addEventListener('pause',syncMusic);
- musicButton.onclick=async()=>{if(!music.paused){music.pause();return;}try{await music.play();}catch{musicButton.setAttribute('aria-pressed','false');musicButton.textContent='Thử lại nhạc';}};
+ function stopAutoplayFallback(){
+  document.removeEventListener('click',startAfterGesture,true);
+  document.removeEventListener('keydown',startAfterGesture,true);
+ }
+ function startAfterGesture(event){
+  if(!event.isTrusted || musicButton.contains(event.target))return;
+  if(event.type==='keydown'&&(event.ctrlKey||event.altKey||event.metaKey||['Tab','Escape','Shift','Control','Alt','Meta'].includes(event.key)))return;
+  stopAutoplayFallback();
+  music.play().catch(syncMusic);
+ }
+ music.addEventListener('play',()=>{stopAutoplayFallback();syncMusic();});
+ music.addEventListener('pause',syncMusic);
+ document.addEventListener('click',startAfterGesture,true);
+ document.addEventListener('keydown',startAfterGesture,true);
+ musicButton.onclick=async()=>{stopAutoplayFallback();if(!music.paused){music.pause();return;}try{await music.play();}catch{musicButton.setAttribute('aria-pressed','false');musicButton.textContent='Thử lại nhạc';}};
+ music.play().catch(syncMusic);
 }

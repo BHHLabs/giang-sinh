@@ -65,3 +65,18 @@
 @keyframes letter-small-star{0%{opacity:0;transform:translate(45px,-23px)}4%,9%{opacity:.72}17%,100%{opacity:0;transform:translate(-166px,42px)}}
 @keyframes letter-snow{0%{opacity:0;transform:translate(0,-64px)}16%{opacity:.7}74%{opacity:.88}100%{opacity:0;transform:translate(var(--flake-drift),53px)}}
 @media(prefers-reduced-motion:reduce){.letter-card.unfold .letter-flakes,.letter-comet{display:none}.letter-card.unfold .letter-beams{opacity:.25}}
+
+.tree-sky-motion{visibility:hidden;pointer-events:none}
+.scene-art.lit .tree-sky-motion{visibility:visible}
+.tree-comet-a,.tree-comet-b{opacity:0}
+.scene-art.lit .tree-comet-a{animation:tree-comet-a 6.3s ease-out .35s infinite}
+.scene-art.lit .tree-comet-b{animation:tree-comet-b 8.9s ease-out 2.6s infinite}
+.tree-ribbon-run{stroke:#fff1a8;stroke-width:3.4;stroke-dasharray:5 20;filter:drop-shadow(0 0 5px #ffcf73);opacity:.8}
+.scene-art.lit .tree-ribbon-run{animation:tree-ribbon-trace 4.6s linear infinite}
+.scene-art.lit .tree-motion-snow circle{animation:tree-window-snow var(--speed) linear var(--phase) infinite both}
+.scene-art.tree-snow-muted .tree-motion-snow{display:none}
+@keyframes tree-ribbon-trace{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+@keyframes tree-comet-a{0%{opacity:0;transform:translate(23px,-34px)}2%,9%{opacity:.83}17%,100%{opacity:0;transform:translate(-250px,80px)}}
+@keyframes tree-comet-b{0%{opacity:0;transform:translate(15px,5px)}3%,8%{opacity:.7}16%,100%{opacity:0;transform:translate(-242px,123px)}}
+@keyframes tree-window-snow{0%{opacity:0;transform:translate(0,-45px)}18%{opacity:.37}75%{opacity:.82}100%{opacity:0;transform:translate(var(--drift),65px)}}
+@media(prefers-reduced-motion:reduce){.scene-art.lit .tree-sky-motion{display:none}}
