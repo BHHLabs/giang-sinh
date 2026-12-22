@@ -16,11 +16,17 @@ function loadSceneAsset(target,source,owner,className,ready){
  loader.onload=()=>{el.setAttribute('href',source);owner.classList.add(className);if(ready)ready();};
  loader.src=source;
 }
-loadSceneAsset('nightArtwork','./troi-cuc-quang.webp',scene,'scene-sky',()=>{const credit=id('skyCredit');if(credit)credit.hidden=false;});
+loadSceneAsset('nightArtwork','./troi-cuc-quang.webp',scene,'scene-sky');
 loadSceneAsset('snowArtwork','./mat-tuyet.webp',scene,'scene-snow');
 loadSceneAsset('ribbonArtwork','./dai-sang-cay-thong.webp',scene,'scene-ribbon');
 loadSceneAsset('sleighArtwork','./xe-tuan-loc.webp',id('mailFlight'),'sleigh-art');
 loadSceneAsset('sleighTrail','./duoi-sang-noel.webp',id('mailFlight'),'trail-art');
+const letterArt=id('letterScene');
+loadSceneAsset('letterBackdrop','./nen-nui-thu.webp',letterArt,'letter-sky');
+loadSceneAsset('letterCabin','./nha-go-noel.webp',letterArt,'letter-cabin');
+loadSceneAsset('letterSnowman','./nguoi-tuyet.webp',letterArt,'letter-snowman');
+loadSceneAsset('letterPostTrail','./duoi-sang-noel.webp',letterArt,'letter-trail');
+loadSceneAsset('letterPostSleigh','./xe-tuan-loc.webp',letterArt,'letter-sleigh');
 const artTree=id('realTree');
 if(artTree){
  const artSource='./cay-thong-moi.webp', treeLoad=new Image();

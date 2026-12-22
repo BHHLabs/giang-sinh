@@ -36,3 +36,10 @@
 .top-controls{display:flex;justify-content:flex-end;align-items:center;gap:7px;flex-wrap:wrap}
 #musicBtn[aria-pressed="true"]{background:#e8c37c;color:#202717;border-color:#e8c37c}
 @media(max-width:380px){.top .mark{font-size:.72rem;letter-spacing:.07em}.top-controls .pill{padding-inline:7px}}
+
+#letterBackdrop,#letterCabin,#letterSnowman,#letterPostman,#letterPostTrail{visibility:hidden;pointer-events:none}
+.letter-sky #letterBackdrop,.letter-cabin #letterCabin,.letter-snowman #letterSnowman,.letter-trail #letterPostTrail{visibility:visible}
+.letter-sky #letterVector{display:none}
+.letter-card.unfold .letter-sleigh #letterPostman{visibility:visible;animation:letter-post 3.5s ease-in-out .12s both}
+@keyframes letter-post{0%{opacity:0;transform:translate(-160px,54px) rotate(-5deg)}12%{opacity:.96}48%{opacity:1;transform:translate(246px,8px) rotate(-4deg)}83%{opacity:.95}100%{opacity:0;transform:translate(625px,-20px) rotate(-9deg)}}
+@media(prefers-reduced-motion:reduce){.letter-card.unfold .letter-sleigh #letterPostman{visibility:hidden!important}}
