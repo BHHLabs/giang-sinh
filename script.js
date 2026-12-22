@@ -40,7 +40,7 @@ if(artTree){
 function setTree(on){scene.classList.toggle('lit',on);clearTimeout(celebrateTimer);scene.classList.remove('celebrate');if(on){void scene.offsetWidth;scene.classList.add('celebrate');celebrateTimer=setTimeout(()=>scene.classList.remove('celebrate'),1680);}light.setAttribute('aria-pressed',String(on));light.textContent=on?'Tắt đèn cây thông':'Thắp đèn cây thông';id('sceneStatus').textContent=on?'Đèn sáng rồi. Gửi một tấm thiệp nhé!':'';}
 light.onclick=()=>setTree(!scene.classList.contains('lit'));
 const card=id('card');id('cardBtn').onclick=()=>{id('copyStatus').textContent='';card.showModal();};
-const status=id('copyStatus'), preview=id('previewPng');
+const status=id('copyStatus');
 const defaultWish='Chúc bạn một mùa Giáng Sinh thật ấm áp!';
 function fields(){return {name:id('someone').value.trim(),from:id('from').value.trim(),wish:id('wish').value.trim()||defaultWish};}
 function wrap(ctx,text,width){
@@ -51,10 +51,10 @@ function wrap(ctx,text,width){
  }lines.push(line);return lines;});
 }
 function renderCard(){
- const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=1500;
+ const {name,from,wish}=fields(), out=document.createElement('canvas');out.width=1200;out.height=draftPhoto?.image?1840:1500;
  const c=out.getContext('2d');if(!c)throw Error('canvas unavailable');
- const g=c.createLinearGradient(0,0,1200,1500);g.addColorStop(0,'#102922');g.addColorStop(.53,'#183d31');g.addColorStop(1,'#0a211b');c.fillStyle=g;c.fillRect(0,0,1200,1500);
- c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,1412);c.lineWidth=1.5;c.strokeRect(62,62,1076,1376);
+ const g=c.createLinearGradient(0,0,1200,out.height);g.addColorStop(0,'#12182d');g.addColorStop(.53,'#243050');g.addColorStop(1,'#0c1021');c.fillStyle=g;c.fillRect(0,0,1200,out.height);
+ c.strokeStyle='#d3ac62';c.lineWidth=4;c.strokeRect(44,44,1112,out.height-88);c.lineWidth=1.5;c.strokeRect(62,62,1076,out.height-124);
  for(let i=1;i<120;i++){const x=83+(i*167%1034),y=79+(i*i*89%1341);if(y>480&&y<1240&&x>135&&x<1065)continue;c.fillStyle=i%3?'#f4dfaa88':'#f4dfaa';c.beginPath();c.arc(x,y,i%4+1,0,Math.PI*2);c.fill();}
  const glow=c.createRadialGradient(600,245,12,600,245,230);glow.addColorStop(0,'#e8b95759');glow.addColorStop(1,'#e8b95700');c.fillStyle=glow;c.fillRect(330,12,540,510);
  function poly(coords,fill){c.fillStyle=fill;c.beginPath();coords.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
@@ -64,19 +64,20 @@ function renderCard(){
  c.textAlign='center';c.textBaseline='middle';c.fillStyle='#eac989';c.font='bold 26px system-ui,sans-serif';c.fillText('THIỆP MÙA ĐÔNG',600,415);
  c.font='88px Georgia, serif';c.fillStyle='#fff1d5';c.fillText('Giáng Sinh an lành!',600,512);
  c.strokeStyle='#dab46870';c.lineWidth=2;c.beginPath();c.moveTo(310,582);c.lineTo(890,582);c.stroke();
- c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];let y=654;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
+ c.font='bold 37px system-ui,sans-serif';c.fillStyle='#f2d093';const names=name?wrap(c,'Gửi '+name+',',850):[];const oy=draftPhoto?.image?340:0;
+ if(oy){const img=draftPhoto.image, k=Math.min(850/img.naturalWidth,303/img.naturalHeight), w=img.naturalWidth*k, h=img.naturalHeight*k;c.strokeStyle='#d3ac62';c.lineWidth=2;c.strokeRect(597-w/2,615, w+6,309);c.drawImage(img,600-w/2,618+(303-h)/2,w,h);}
+ let y=654+oy;for(const line of names){c.fillText(line,600,y);y+=50;}if(names.length)y+=24;
  const paragraphs=wish.split(/\n/).map(x=>x.trim()).filter(Boolean);const readable=paragraphs.length>5?[...paragraphs.slice(0,4),paragraphs.slice(4).join(' ')].join('\n'):paragraphs.join('\n');
- let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115-y||size<=27)break;size-=2;}while(true);
+ let size=49, lines;do{c.font=size+'px system-ui,sans-serif';lines=wrap(c,readable,860);if(lines.length*size*1.42<=1115+oy-y||size<=27)break;size-=2;}while(true);
  c.fillStyle='#fff1d5';for(const line of lines){c.fillText(line,600,y);y+=size*1.42;}
- c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+i*43));
- c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360);
+ c.font='bold 31px system-ui,sans-serif';c.fillStyle='#f2d093';const sign=from?wrap(c,'Thân gửi từ '+from,850):[];sign.forEach((line,i)=>c.fillText(line,600,1204+oy+i*43));
+ c.fillStyle='#d9bd84';c.font='bold 24px system-ui,sans-serif';c.fillText('GIÁNG SINH 2026',600,1360+oy);
  return out.toDataURL('image/png');
 }
 function saveCard(url){const file=pngFile(url), href=URL.createObjectURL(file), link=document.createElement('a');link.href=href;link.download=file.name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(href),15000);}
 function pngFile(url){const raw=atob(url.split(',')[1]);return new File([Uint8Array.from(raw,c=>c.charCodeAt(0))],'Thiep-Giang-Sinh.png',{type:'image/png'});}
-function hidePreview(){preview.hidden=true;preview.removeAttribute('src');id('previewBtn').setAttribute('aria-expanded','false');id('previewBtn').textContent='Xem trước';}
-for(const k of ['someone','from','wish'])id(k).addEventListener('input',()=>{hidePreview();id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');status.textContent='';});
-id('previewBtn').onclick=()=>{try{if(!preview.hidden){hidePreview();return;}preview.src=renderCard();preview.hidden=false;id('previewBtn').setAttribute('aria-expanded','true');id('previewBtn').textContent='Ẩn xem trước';preview.scrollIntoView({block:'nearest'});}catch{status.textContent='Máy này không vẽ được thiệp. Bạn vẫn có thể chép lời chúc.';}};
+function resetLink(){id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');status.textContent='';}
+for(const k of ['someone','from','wish'])id(k).addEventListener('input',resetLink);
 const flight=id('mailFlight');let flightTimer;
 function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;if(typeof after==='function'&&card.open)after();},2680);}
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
@@ -94,7 +95,7 @@ function unpackLetter(encoded){
  return r;
 }
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
-id('linkBtn').onclick=()=>{const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(fields());id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();};
+function showLetterLink(letter){const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(letter);id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();}
 id('copyLink').onclick=copyOwnLink;
 id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
 const narrowCard=matchMedia('(max-width: 720px)');
@@ -125,17 +126,17 @@ function receiver({keepComposeOpen=false}={}){
  try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
  lightLetter.hidden=false;
  lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;placeOpenLetter();openLetter.focus({preventScroll:true});if(treeSlot&&narrowCard.matches)scene.scrollIntoView({block:'start',behavior:gentleMotion.matches?'auto':'smooth'});};
- id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
- id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
- id('openLetter').onclick=()=>{const opened=id('receiveDialog');opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('newFromLetter').focus({preventScroll:true});});};
+ fillReadLetter(letter);setPhotoView(null);
+ id('openLetter').onclick=()=>{const opened=id('receiveDialog');setPreviewMode(false);opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('newFromLetter').focus({preventScroll:true});});void loadReceivedPhoto(letter.photo);};
  }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
 }
-receiver();addEventListener('hashchange',()=>receiver());
+addEventListener('hashchange',()=>receiver());
 function composeFromLetter(){
  // Clear the incoming link without reloading inside the messaging app.
  history.pushState(null,'',location.pathname+location.search);
  clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';
  receiver({keepComposeOpen:true});
+ clearDraftPhoto();setPreviewMode(false);
  id('someone').value='';
  id('from').value='';
  id('wish').value='';
@@ -178,3 +179,117 @@ if(music&&musicButton){
  musicButton.onclick=async()=>{stopAutoplayFallback();if(!music.paused){music.pause();return;}try{await music.play();}catch{musicButton.setAttribute('aria-pressed','false');musicButton.textContent='Thử lại nhạc';}};
  music.play().catch(syncMusic);
 }
+
+const photoBase='https://iavhpxcacndguotcfnau.supabase.co', photoKey='sb_publishable_P5lZn4uTDyRvNMztRU1Q6A_J9V0M0fr';
+const photoIdRE=/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+const photoInput=id('photoInput'), photoStatus=id('photoStatus'), photoLogin=id('photoLogin');
+let draftPhoto=null, photoSelection=0, imageReading=false, visiblePhoto=0, photoAccess='', photoExpires=0, isPreview=false;
+function fillReadLetter(letter){
+ id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
+ id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
+}
+function setPhotoView(src,note=''){
+ const wrap=id('receivedPhoto'), img=id('receivedPhotoImage'), caption=id('receivedPhotoNote');
+ wrap.hidden=!src&&!note; img.hidden=!src; if(src)img.src=src; else img.removeAttribute('src');
+ caption.textContent=note; caption.hidden=!note;
+}
+async function photoPost(path,data,logged=false){
+ const headers={'Content-Type':'application/json',apikey:photoKey};
+ if(logged&&photoAccess)headers.Authorization='Bearer '+photoAccess;
+ const response=await fetch(photoBase+path,{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
+ if(!response.ok)throw Object.assign(Error('Image service unavailable'),{http:response.status});
+ return response.json();
+}
+async function loadReceivedPhoto(code){
+ const current=++visiblePhoto;
+ setPhotoView(null);
+ if(typeof code!=='string'||!photoIdRE.test(code))return;
+ setPhotoView(null,'Đang mở ảnh…');
+ try{
+  const b64=await photoPost('/rest/v1/rpc/noel_photo_read',{p_photo:code});
+  if(current!==visiblePhoto||isPreview)return;
+  if(typeof b64!=='string'||b64.length>273100||!/^[A-Za-z0-9+/=]+$/.test(b64)){setPhotoView(null,'Ảnh không còn khả dụng hoặc đã hết hạn.');return;}
+  setPhotoView('data:image/jpeg;base64,'+b64);
+ }catch{if(current===visiblePhoto&&!isPreview)setPhotoView(null,'Chưa tải được ảnh. Thử mở lại thư nhé.');}
+}
+function setPreviewMode(on){
+ isPreview=on;id('previewBack').hidden=!on;id('newFromLetter').hidden=on;id('closeRead').hidden=on;
+}
+function backToCompose(){
+ ++visiblePhoto;setPreviewMode(false);setPhotoView(null);id('receiveDialog').hidden=true;id('composeDialog').hidden=false;
+ card.dataset.mode='compose';card.setAttribute('aria-labelledby','cardTitle');id('previewBtn').focus();card.scrollTop=0;
+}
+id('previewBack').onclick=backToCompose;
+card.addEventListener('close',()=>{if(isPreview)backToCompose();++visiblePhoto;});
+id('previewBtn').onclick=()=>{
+ if(imageReading){status.textContent='Ảnh đang được chuẩn bị. Chờ một chút nhé.';return;}
+ ++visiblePhoto;fillReadLetter(fields());setPreviewMode(true);setPhotoView(draftPhoto?.url||null);
+ id('composeDialog').hidden=true;id('receiveDialog').hidden=false;id('receiveDialog').classList.add('unfold');
+ card.dataset.mode='read';card.setAttribute('aria-labelledby','receivedTitle');card.scrollTop=0;id('previewBack').focus({preventScroll:true});
+};
+function clearDraftPhoto(){
+ ++photoSelection;imageReading=false;draftPhoto=null;photoInput.value='';id('removePhoto').hidden=true;photoStatus.textContent='';resetLink();
+}
+async function decodedImage(url){
+ const i=new Image();i.src=url;await i.decode();return i;
+}
+async function photoJPEG(file){
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10*1024*1024)throw Error('Chọn JPG, PNG hoặc WebP không quá 10 MB.');
+ const obj=URL.createObjectURL(file);
+ try{
+  const i=await decodedImage(obj);
+  if(!i.naturalWidth||!i.naturalHeight||i.naturalWidth*i.naturalHeight>64e6)throw Error('Ảnh có kích thước quá lớn.');
+  const c=document.createElement('canvas'), ctx=c.getContext('2d');
+  if(!ctx)throw Error('Thiết bị này chưa xử lý được ảnh.');
+  for(const edge of [960,760,580,400]){
+   const ratio=Math.min(1,edge/Math.max(i.naturalWidth,i.naturalHeight));
+   c.width=Math.max(1,Math.round(i.naturalWidth*ratio));c.height=Math.max(1,Math.round(i.naturalHeight*ratio));ctx.fillStyle='#fff5df';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(i,0,0,c.width,c.height);
+   for(const q of [.88,.72,.56]){
+    const url=c.toDataURL('image/jpeg',q), b64=url.split(',')[1];
+    if(url.startsWith('data:image/jpeg;base64,')&&b64.length<=270000)return {url,b64,image:await decodedImage(url),request:crypto.randomUUID(),code:''};
+   }
+  }
+  throw Error('Không nén được ảnh. Chọn ảnh nhỏ hơn nhé.');
+ }finally{URL.revokeObjectURL(obj);}
+}
+photoInput.addEventListener('change',async()=>{
+ const file=photoInput.files?.[0];if(!file)return;
+ const sel=++photoSelection;draftPhoto=null;imageReading=true;resetLink();id('removePhoto').hidden=false;photoStatus.textContent='Đang chuẩn bị ảnh…';
+ try{const photo=await photoJPEG(file);if(sel!==photoSelection)return;draftPhoto=photo;photoStatus.textContent='Đã chọn ảnh. Bấm Xem trước để xem trong thư.';}
+ catch(err){if(sel===photoSelection){photoInput.value='';id('removePhoto').hidden=true;photoStatus.textContent=err instanceof DOMException?'Không đọc được ảnh. Thử tệp khác nhé.':err.message;}}
+ finally{if(sel===photoSelection)imageReading=false;}
+});
+id('removePhoto').onclick=clearDraftPhoto;
+function photoSignedIn(){return !!photoAccess&&Date.now()<photoExpires;}
+async function createPhotoLink(){
+ if(imageReading){status.textContent='Ảnh đang được chuẩn bị.';return;}
+ const photo=draftPhoto;
+ if(!photo){showLetterLink(fields());return;}
+ if(!photo.code&&!photoSignedIn()){id('photoLoginStatus').textContent='';if(!photoLogin.open)photoLogin.showModal();return;}
+ const b=id('linkBtn');if(b.disabled)return;b.disabled=true;status.textContent='Đang lưu ảnh cho thiệp…';
+ try{
+  if(!photo.code){
+   const code=await photoPost('/rest/v1/rpc/noel_photo_add',{p_request:photo.request,p_jpeg:photo.b64},true);
+   if(typeof code!=='string'||!photoIdRE.test(code))throw Error('Invalid photo response');photo.code=code;
+  }
+  if(photo!==draftPhoto)return;
+  showLetterLink({...fields(),photo:photo.code});
+  status.textContent='Link thiệp kèm ảnh đã sẵn sàng. Ảnh xem được trong 7 ngày.';
+ }catch(e){
+  if(e.http===401){photoAccess='';photoExpires=0;}
+  status.textContent='Chưa lưu được ảnh. Thử lại hoặc bấm Bỏ ảnh để gửi thiệp thường.';
+ }finally{b.disabled=false;}
+}
+id('linkBtn').onclick=()=>void createPhotoLink();
+photoLogin.addEventListener('close',()=>{id('photoPassword').value='';});
+id('photoLoginForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=id('photoLoginBtn'), note=id('photoLoginStatus');if(button.disabled)return;button.disabled=true;note.textContent='Đang đăng nhập…';
+ try{
+  const session=await photoPost('/auth/v1/token?grant_type=password',{email:id('photoEmail').value.trim(),password:id('photoPassword').value});
+  if(!session.access_token||!session.expires_in)throw Error('Invalid session');
+  photoAccess=session.access_token;photoExpires=Date.now()+session.expires_in*1000-15000;id('photoPassword').value='';
+  if(photoLogin.open){photoLogin.close();if(card.open&&draftPhoto)await createPhotoLink();}
+ }catch{note.textContent='Không đăng nhập được. Kiểm tra tài khoản gửi ảnh rồi thử lại.';}
+ finally{button.disabled=false;}
+});
+receiver();

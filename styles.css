@@ -80,3 +80,5 @@
 @keyframes tree-comet-b{0%{opacity:0;transform:translate(15px,5px)}3%,8%{opacity:.7}16%,100%{opacity:0;transform:translate(-242px,123px)}}
 @keyframes tree-window-snow{0%{opacity:0;transform:translate(0,-45px)}18%{opacity:.37}75%{opacity:.82}100%{opacity:0;transform:translate(var(--drift),65px)}}
 @media(prefers-reduced-motion:reduce){.scene-art.lit .tree-sky-motion{display:none}}
+
+.photo-picker{margin-top:13px}.photo-picker input[type=file]{min-height:44px;font-size:.86rem}.photo-picker .hint,#photoStatus{margin:5px 0}.received-photo{margin:0 0 14px;padding:8px;border:1px solid #cbad75;border-radius:8px;background:#faedcf}.received-photo img{display:block;width:100%;max-height:420px;object-fit:contain;border-radius:4px}.received-photo figcaption{color:#533e28;font-size:.91rem}.received-photo[hidden],.received-photo img[hidden],.received-photo figcaption[hidden]{display:none}
