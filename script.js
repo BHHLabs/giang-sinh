@@ -70,6 +70,17 @@ async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard
 id('linkBtn').onclick=()=>{const f=id('letterLink');f.value=baseHere()+'#thu='+packLetter(fields());id('testLink').href=f.value;id('linkRow').hidden=false;status.textContent='Link thiệp đã sẵn sàng. Chọn Chia sẻ link hoặc Chép link.';playMailFlight();};
 id('copyLink').onclick=copyOwnLink;
 id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
+const narrowCard=matchMedia('(max-width: 720px)');
+const gentleMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const openNode=id('openLetterTemplate').content.firstElementChild.cloneNode(true);
+function placeOpenLetter(){
+ const byTree=narrowCard.matches&&!id('receivePage').hidden&&!openNode.hidden;
+ const dest=id(byTree?'letterByTree':'letterDesktop');
+ if(openNode.parentNode!==dest)dest.append(openNode);
+ id('letterByTree').hidden=!byTree;
+}
+narrowCard.addEventListener('change',placeOpenLetter);
+placeOpenLetter();
 let lastHash=null;
 function receiver(){
  if(lastHash===location.hash)return;lastHash=location.hash;
@@ -78,13 +89,13 @@ function receiver(){
  id('composePage').hidden=hash.startsWith('#thu=');id('receivePage').hidden=!id('composePage').hidden;
  id('newCard').href=baseHere();id('replyCard').href=baseHere();card.dataset.mode=id('receivePage').hidden?'compose':'read';id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
  card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
- if(id('receivePage').hidden)return;
+ if(id('receivePage').hidden){openNode.hidden=true;placeOpenLetter();return;}
  setTree(false);
  const lightLetter=id('lightLetter'), openLetter=id('openLetter'), teaser=id('receiveTeaser');
- openLetter.hidden=true;lightLetter.hidden=true;lightLetter.onclick=null;openLetter.onclick=null;
+ openLetter.hidden=true;placeOpenLetter();lightLetter.hidden=true;lightLetter.onclick=null;openLetter.onclick=null;
  try{const letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
  lightLetter.hidden=false;
- lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;openLetter.focus();};
+ lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;placeOpenLetter();openLetter.focus({preventScroll:true});if(narrowCard.matches)scene.scrollIntoView({block:'start',behavior:gentleMotion.matches?'auto':'smooth'});};
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
  id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
  id('openLetter').onclick=()=>{const opened=id('receiveDialog');opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('replyCard').focus({preventScroll:true});});};
