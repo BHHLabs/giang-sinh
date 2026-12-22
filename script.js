@@ -51,8 +51,8 @@ function hidePreview(){preview.hidden=true;preview.removeAttribute('src');id('pr
 for(const k of ['someone','from','wish'])id(k).addEventListener('input',()=>{hidePreview();id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');status.textContent='';});
 id('previewBtn').onclick=()=>{try{if(!preview.hidden){hidePreview();return;}preview.src=renderCard();preview.hidden=false;id('previewBtn').setAttribute('aria-expanded','true');id('previewBtn').textContent='Ẩn xem trước';preview.scrollIntoView({block:'nearest'});}catch{status.textContent='Máy này không vẽ được thiệp. Bạn vẫn có thể chép lời chúc.';}};
 const flight=id('mailFlight');let flightTimer;
-function playMailFlight(){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;},2680);}
-card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;});
+function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;if(typeof after==='function'&&card.open)after();},2680);}
+card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
 id('saveBtn').onclick=()=>{try{saveCard(renderCard());playMailFlight();status.textContent='Đã yêu cầu tải ảnh PNG. Bạn có thể đính kèm ảnh khi gửi.';}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
 id('sendBtn').onclick=async()=>{try{const url=renderCard(),file=pngFile(url);if(navigator.share&&navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Thiệp Giáng Sinh'});playMailFlight();status.textContent='Đã chuyển thiệp sang ứng dụng bạn chọn.';}catch(e){status.textContent=e.name==='AbortError'?'Đã đóng bảng chia sẻ.':'Chia sẻ không thành công. Bạn bấm Tải ảnh PNG để gửi thủ công nhé.';}}else{saveCard(url);playMailFlight();status.textContent='Máy này không chia sẻ ảnh trực tiếp. Bạn đính kèm ảnh PNG vừa tải trong ứng dụng nhắn tin nhé.';}}catch{status.textContent='Chưa tạo được ảnh. Bạn có thể chép lời chúc thay thế.';}};
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
@@ -76,7 +76,7 @@ function receiver(){
  if(card.open)card.close();
  const hash=location.hash;
  id('composePage').hidden=hash.startsWith('#thu=');id('receivePage').hidden=!id('composePage').hidden;
- id('newCard').href=baseHere();id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
+ id('newCard').href=baseHere();id('replyCard').href=baseHere();card.dataset.mode=id('receivePage').hidden?'compose':'read';id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
  card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
  if(id('receivePage').hidden)return;
  setTree(false);
@@ -87,7 +87,7 @@ function receiver(){
  lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;openLetter.focus();};
  id('receivedTitle').textContent=letter.name?'Gửi '+letter.name+',':'Giáng Sinh an lành!';
  id('receivedWish').textContent=letter.wish;id('receivedFrom').textContent=letter.from?'Thân gửi từ '+letter.from:'';
- id('openLetter').onclick=()=>{card.showModal();playMailFlight();};
+ id('openLetter').onclick=()=>{const opened=id('receiveDialog');opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('replyCard').focus({preventScroll:true});});};
  }catch{id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent='Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
 }
 receiver();addEventListener('hashchange',receiver);
