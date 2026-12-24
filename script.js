@@ -8576,6 +8576,14 @@ addEventListener('resize',resize);document.addEventListener('visibilitychange',t
 const music=id('winterMusic'), musicButton=id('musicBtn');
 if(music&&musicButton){
  music.volume=.58;
+ const tracks=['./nhac-giang-sinh-moi.mp3','./nhac-giang-sinh-2.mp3'];
+ let currentTrack=0;
+ music.loop=false;
+ music.addEventListener('ended',()=>{
+  currentTrack=(currentTrack+1)%tracks.length;
+  music.src=tracks[currentTrack];
+  music.play().catch(syncMusic);
+ });
  function syncMusic(){const on=!music.paused;musicButton.setAttribute('aria-pressed',String(on));musicButton.textContent=on?'Tắt nhạc':'Bật nhạc';}
  function stopAutoplayFallback(){
   document.removeEventListener('click',startAfterGesture,true);
