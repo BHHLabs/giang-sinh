@@ -86,8 +86,8 @@
 <label for="from">Tên người gửi <small>(không bắt buộc)</small></label><input id="from" maxlength="60" placeholder="Ví dụ: Mầm" autocomplete="off"><label for="wish">Lời chúc <small>(tối đa 1.000 ký tự)</small></label><textarea id="wish" rows="5" maxlength="1000" placeholder="Ví dụ: Chúc Mầm một mùa Giáng Sinh thật ấm áp!"></textarea>
 <div class="photo-picker"><label for="externalPhoto">Link ảnh Catbox / bài đăng Imgur <small>(không bắt buộc)</small></label><input id="externalPhoto" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="260" placeholder="https://files.catbox.moe/… hoặc https://imgur.com/a/…"><p class="hint">Tải ảnh lên Catbox hoặc Imgur rồi dán link vào đây. Không cần đăng nhập vào web thiệp.</p></div>
 <div class="actions"><button class="btn" type="button" id="linkBtn">Tạo link thiệp</button><button class="btn secondary" type="button" id="sendBtn">Chia sẻ ảnh</button><button class="btn secondary" type="button" id="saveBtn">Tải ảnh PNG</button><button class="btn secondary" type="button" id="previewBtn" aria-controls="receiveDialog">Xem trước</button><button class="btn secondary" type="button" id="copyBtn">Chép lời chúc</button><form method="dialog"><button type="submit" class="btn secondary">Đóng thiệp</button></form></div>
-<div class="link-row" id="linkRow" hidden><label for="letterLink">Link thiệp</label><input id="letterLink" readonly inputmode="none"><div class="actions"><button class="btn" type="button" id="shareLink">Chia sẻ link</button><button class="btn secondary" type="button" id="copyLink">Chép link</button><a class="btn secondary as-link" id="testLink" target="_blank" rel="noopener noreferrer">Mở thử link</a></div></div>
-<p class="hint">Lời chúc nằm trong link. Ảnh nhúng vẫn ở Catbox hoặc Imgur; ai có link thiệp đều xem được. Đừng đưa thông tin nhạy cảm vào thiệp.</p><p id="copyStatus" class="send-status" aria-live="polite"></p>
+<div class="link-row" id="linkRow" hidden><p class="hint" id="shortCodeLabel" hidden></p><label for="letterLink">Link thiệp</label><input id="letterLink" readonly inputmode="none"><div class="actions"><button class="btn" type="button" id="shareLink">Chia sẻ link</button><button class="btn secondary" type="button" id="copyLink">Chép link</button><button class="btn secondary" type="button" id="qrBtn">Tạo QR</button><a class="btn secondary as-link" id="testLink" target="_blank" rel="noopener noreferrer">Mở thử link</a></div><div id="qrBox" hidden style="text-align:center;padding:12px;margin-top:8px"><canvas id="qrCanvas" aria-label="Mã QR mở thư" style="display:block;max-width:min(100%,260px);height:auto;margin:0 auto 10px;background:white;image-rendering:pixelated"></canvas><button class="btn secondary" type="button" id="qrSave">Tải mã QR PNG</button></div></div>
+<p class="hint">Khi tạo mã thư ngắn, lời chúc được lưu trên máy chủ của web, không đặt hạn tự xóa. Ai có mã/link hoặc QR đều xem được. Nếu máy chủ bận, web dùng link nén dự phòng. Đừng đưa thông tin nhạy cảm vào thiệp. Ảnh nhúng vẫn nằm tại Catbox hoặc Imgur.</p><p id="copyStatus" class="send-status" aria-live="polite"></p>
 </div>
 <article class="letter-card" id="receiveDialog" hidden>
 <div class="letter-illustration">
@@ -152,7 +152,7 @@
 <p id="exportStatus" role="status"></p>
 <div class="actions"><button class="btn" type="button" id="exportConfirm" disabled>Xuất PNG</button><form method="dialog"><button type="submit" class="btn secondary">Quay lại</button></form></div>
 </div></dialog>
-<script src="./script.js?v=20261224-longwish" defer></script>
+<script src="./script.js?v=20261224-numericqr" defer></script>
 <script src="./letter-export.js?v=20261223-sender" defer></script>
 </body>
 </html>
