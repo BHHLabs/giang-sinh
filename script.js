@@ -59,7 +59,7 @@ function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
 const siteHome='https://bhhlabs.github.io/giang-sinh/';
-function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=6';}
+function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=7';}
 /* Vendored pako 1.0.11, MIT AND Zlib.
 (The MIT License)
 
@@ -8616,6 +8616,21 @@ function externalAttachment(value){
  if(u.protocol!=='https:'||u.username||u.password||u.port)return null;
  if(['files.catbox.moe','litter.catbox.moe'].includes(u.hostname)&&/^\/[a-z0-9]{5,24}\.(?:jpe?g|png|webp|gif|avif)$/i.test(u.pathname))
   return {kind:'catbox',url:u.origin+u.pathname};
+ const directNames={'i.imgur.com':'Imgur','i.ibb.co':'ImgBB','i.postimg.cc':'Postimages'};
+ if(Object.prototype.hasOwnProperty.call(directNames,u.hostname)&&/^\/[A-Za-z0-9._%-]+(?:\/[A-Za-z0-9._%-]+)*\.(?:jpe?g|png|webp|gif|avif)$/i.test(u.pathname))
+  return {kind:'direct',provider:directNames[u.hostname],url:u.origin+u.pathname};
+ if(u.hostname==='drive.google.com'){
+  const match=/^\/file\/d\/([A-Za-z0-9_-]{10,120})(?:\/(?:view|preview|edit))?\/?$/.exec(u.pathname);
+  const fileId=match?match[1]:['/open','/uc','/thumbnail'].includes(u.pathname)?u.searchParams.get('id'):null;
+  if(!fileId||!/^[A-Za-z0-9_-]{10,120}$/.test(fileId))return null;
+  const resourceKey=u.searchParams.get('resourcekey');
+  if(resourceKey!==null&&!/^[A-Za-z0-9_-]{1,100}$/.test(resourceKey))return null;
+  const suffix=resourceKey?'?resourcekey='+resourceKey:'';
+  const root='https://drive.google.com/file/d/'+fileId;
+  const url=root+'/view'+suffix;
+  if(url.length>260)return null;
+  return {kind:'drive',url,embed:root+'/preview'+suffix};
+ }
  if(u.hostname!=='imgur.com'&&u.hostname!=='www.imgur.com')return null;
  const path=u.pathname.replace(/\/$/,'');
  let m=/^\/([a-zA-Z0-9]{5,12})$/.exec(path);
@@ -8630,23 +8645,24 @@ function fromExternalForm(){
  externalPhoto.setCustomValidity('');
  if(!externalPhoto.value.trim())return null;
  const attachment=externalAttachment(externalPhoto.value);
- if(!attachment){externalPhoto.setCustomValidity('Dán link ảnh trực tiếp của Catbox hoặc link bài đăng Imgur bằng HTTPS nhé.');externalPhoto.reportValidity();return false;}
+ if(!attachment){externalPhoto.setCustomValidity('Dán link ảnh HTTPS từ Catbox, Imgur, ImgBB, Postimages hoặc một tệp Google Drive đã chia sẻ công khai nhé.');externalPhoto.reportValidity();return false;}
  return attachment;
 }
 externalPhoto.addEventListener('input',()=>{externalPhoto.setCustomValidity('');resetLink();});
 function showExternalAttachment(attachment){
  const external=id('receivedExternal'), wrap=id('receivedPhoto');
- // Never interpolate an arbitrary URL or user HTML into the viewer.
- setPhotoView(attachment.kind==='catbox'?attachment.url:null);
+ // Only normalized provider URLs are used; remote content stays outside our origin.
+ const direct=attachment.kind==='catbox'||attachment.kind==='direct';
+ setPhotoView(direct?attachment.url:null,attachment.kind==='drive'?'Nếu Drive không hiện ảnh, hãy mở ảnh bằng nút bên dưới.':'');
  wrap.hidden=false;
- external.textContent=attachment.kind==='catbox'?'Mở ảnh trên Catbox':'Mở bài đăng trên Imgur';
+ external.textContent=attachment.kind==='catbox'?'Mở ảnh trên Catbox':attachment.kind==='drive'?'Mở ảnh trên Google Drive':attachment.kind==='direct'?'Mở ảnh trên '+attachment.provider:'Mở bài đăng trên Imgur';
  external.href=attachment.url;external.hidden=false;
- if(attachment.kind==='catbox')return;
+ if(direct)return;
  const holder=id('receivedEmbed'), iframe=document.createElement('iframe');
- iframe.title='Bài đăng nhúng từ Imgur';
- iframe.setAttribute('sandbox','allow-scripts allow-popups allow-popups-to-escape-sandbox');
+ iframe.title=attachment.kind==='drive'?'Ảnh xem trước từ Google Drive':'Bài đăng nhúng từ Imgur';
+ iframe.setAttribute('sandbox',attachment.kind==='drive'?'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox':'allow-scripts allow-popups allow-popups-to-escape-sandbox');
  iframe.referrerPolicy='no-referrer';
- iframe.src='https://imgur.com/'+attachment.post+'/embed?pub=true';
+ iframe.src=attachment.kind==='drive'?attachment.embed:'https://imgur.com/'+attachment.post+'/embed?pub=true';
  holder.append(iframe);holder.hidden=false;
 }
 id('receivedPhotoImage').referrerPolicy='no-referrer';
