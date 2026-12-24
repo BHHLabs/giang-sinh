@@ -59,7 +59,7 @@ function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
 const siteHome='https://bhhlabs.github.io/giang-sinh/';
-function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=8';}
+function baseHere(){return siteHome;}
 /* Vendored pako 1.0.11, MIT AND Zlib.
 (The MIT License)
 
@@ -8419,11 +8419,11 @@ module.exports = QRBitBuffer;
 
 },{}]
 };const cache=Object.create(null);function load(id){if(cache[id])return cache[id].exports;const [fn,deps]=modules[id];const mod={exports:{}};cache[id]=mod;fn(n=>load(deps[n]),mod,mod.exports);return mod.exports;}return {QRCode:load("index.js"),level:load("QRErrorCorrectLevel.js")};})();
-function makeNoelQR(url){if(typeof url!=='string'||url.length>2200||!/^https:\/\/bhhlabs\.github\.io\/giang-sinh\/(?:\?v=\d+&m=\d{14}$|(?:\?v=\d+)?#(?:m|thu)=)/.test(url))throw Error('Link quá dài hoặc không hợp lệ');let qr=new noelQR.QRCode(-1,noelQR.level.M);qr.addData(url);qr.make();return qr;}
+function makeNoelQR(url){if(typeof url!=='string'||url.length>2200||!/^https:\/\/bhhlabs\.github\.io\/giang-sinh\/(?:\?(?:v=\d+&)?m=\d{14}$|(?:\?v=\d+)?#(?:m|thu)=)/.test(url))throw Error('Link quá dài hoặc không hợp lệ');let qr=new noelQR.QRCode(-1,noelQR.level.M);qr.addData(url);qr.make();return qr;}
 
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
 let noelQRFrom='';
-function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'&m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
+function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'?m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
 function renderNoelQRCard(canvas,qr,url,sender=""){
   const W=800,H=1080,n=qr.getModuleCount();
   canvas.width=W;canvas.height=H;
