@@ -8573,16 +8573,23 @@ function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of fl
 function toggleSnow(){scene.classList.toggle('tree-snow-muted',!snowOn);card.classList.toggle('letter-snow-muted',!snowOn);snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
 addEventListener('resize',resize);document.addEventListener('visibilitychange',toggleSnow);snowBtn.onclick=()=>{snowOn=!snowOn&&!!ctx;toggleSnow();};resize();toggleSnow();
 
-const music=id('winterMusic'), musicButton=id('musicBtn');
+const music=id('winterMusic'), musicButton=id('musicBtn'), musicSelect=id('musicSelect');
 if(music&&musicButton){
  music.volume=.58;
  const tracks=['./nhac-giang-sinh-moi.mp3','./nhac-giang-sinh-2.mp3'];
  let currentTrack=0;
  music.loop=false;
- music.addEventListener('ended',()=>{
-  currentTrack=(currentTrack+1)%tracks.length;
+ function selectTrack(index){
+  if(!Number.isInteger(index)||index<0||index>=tracks.length)return;
+  currentTrack=index;
+  if(musicSelect)musicSelect.value=String(currentTrack);
   music.src=tracks[currentTrack];
   music.play().catch(syncMusic);
+ }
+ music.addEventListener('ended',()=>selectTrack((currentTrack+1)%tracks.length));
+ if(musicSelect)musicSelect.addEventListener('change',()=>{
+  stopAutoplayFallback();
+  selectTrack(Number(musicSelect.value));
  });
  function syncMusic(){const on=!music.paused;musicButton.setAttribute('aria-pressed',String(on));musicButton.textContent=on?'Tắt nhạc':'Bật nhạc';}
  function stopAutoplayFallback(){
@@ -8590,7 +8597,7 @@ if(music&&musicButton){
   document.removeEventListener('keydown',startAfterGesture,true);
  }
  function startAfterGesture(event){
-  if(!event.isTrusted || musicButton.contains(event.target))return;
+  if(!event.isTrusted || musicButton.contains(event.target) || (musicSelect&&musicSelect.contains(event.target)))return;
   if(event.type==='keydown'&&(event.ctrlKey||event.altKey||event.metaKey||['Tab','Escape','Shift','Control','Alt','Meta'].includes(event.key)))return;
   stopAutoplayFallback();
   music.play().catch(syncMusic);
