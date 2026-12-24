@@ -8576,7 +8576,7 @@ addEventListener('resize',resize);document.addEventListener('visibilitychange',t
 const music=id('winterMusic'), musicButton=id('musicBtn'), musicSelect=id('musicSelect');
 if(music&&musicButton){
  music.volume=.58;
- const tracks=['./nhac-giang-sinh-moi.mp3','./nhac-giang-sinh-2.mp3'];
+ const tracks=['./nhac-giang-sinh-moi.mp3','./nhac-giang-sinh-2.mp3','./nhac-giang-sinh-3.mp3'];
  let currentTrack=0;
  music.loop=false;
  function selectTrack(index){
