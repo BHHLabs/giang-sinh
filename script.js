@@ -8568,8 +8568,29 @@ for(const key of ['newCard','newFromLetter']){
  });
 }
 const cvs=id('snow'),ctx=cvs.getContext('2d'), snowBtn=id('snowBtn');let snowOn=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!!ctx, raf=0,w=0,h=0,flakes=[];
-function resize(){if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);flakes=Array.from({length:w<600?45:85},()=>({x:rand()*w,y:rand()*h,r:.5+rand()*1.8,v:.25+rand()*.65,a:.22+rand()*.54,shift:rand()*6}));}
-function draw(){ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';for(const f of flakes){ctx.globalAlpha=f.a;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();f.y=(f.y+f.v)%(h+8);f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;}raf=requestAnimationFrame(draw);}
+function resize(){
+ if(!ctx)return;const d=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);
+ flakes=Array.from({length:w<600?48:90},(_,i)=>{const crystal=i%5===0;return {x:rand()*w,y:rand()*h,r:crystal?5.5+rand()*4:.5+rand()*1.8,v:crystal?.32+rand()*.45:.25+rand()*.65,a:crystal?.42+rand()*.32:.22+rand()*.54,shift:rand()*6,crystal,angle:rand()*Math.PI*2,spin:(rand()-.5)*.009};});
+}
+function drawCrystal(f){
+ ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.angle);ctx.strokeStyle='#deefff';ctx.lineWidth=.75;ctx.lineCap='round';ctx.beginPath();
+ for(let i=0;i<6;i++){
+  const t=i*Math.PI/3,x=Math.cos(t),y=Math.sin(t);
+  ctx.moveTo(0,0);ctx.lineTo(x*f.r,y*f.r);
+  for(const d of [-1,1]){
+   const u=t+d*Math.PI*2/3;
+   ctx.moveTo(x*f.r*.70,y*f.r*.70);ctx.lineTo(x*f.r*.70+Math.cos(u)*f.r*.31,y*f.r*.70+Math.sin(u)*f.r*.31);
+  }
+ }
+ ctx.stroke();ctx.restore();f.angle+=f.spin;
+}
+function draw(){
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#fff1d5';
+ for(const f of flakes){ctx.globalAlpha=f.a;if(f.crystal)drawCrystal(f);else{ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}
+ f.y+=f.v;if(f.y>h+f.r)f.y=-f.r;f.x=(f.x+Math.sin(f.shift+f.y/38)*.34+w)%w;
+ }
+ ctx.globalAlpha=1;raf=requestAnimationFrame(draw);
+}
 function toggleSnow(){scene.classList.toggle('tree-snow-muted',!snowOn);card.classList.toggle('letter-snow-muted',!snowOn);snowBtn.textContent=snowOn?'Tuyết: bật':'Tuyết: tắt';snowBtn.setAttribute('aria-pressed',String(snowOn));if(!ctx)return;cancelAnimationFrame(raf);if(snowOn&&!document.hidden)raf=requestAnimationFrame(draw);else ctx.clearRect(0,0,w,h);}
 addEventListener('resize',resize);document.addEventListener('visibilitychange',toggleSnow);snowBtn.onclick=()=>{snowOn=!snowOn&&!!ctx;toggleSnow();};resize();toggleSnow();
 
