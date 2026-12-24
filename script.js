@@ -59,7 +59,7 @@ function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
 const siteHome='https://bhhlabs.github.io/giang-sinh/';
-function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=4';}
+function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=5';}
 /* Vendored pako 1.0.11, MIT AND Zlib.
 (The MIT License)
 
@@ -8422,8 +8422,47 @@ module.exports = QRBitBuffer;
 function makeNoelQR(url){if(typeof url!=='string'||url.length>2200||!/^https:\/\/bhhlabs\.github\.io\/giang-sinh\/(?:\?v=\d+)?#(?:m|thu)=/.test(url))throw Error('Link quá dài hoặc không hợp lệ');let qr=new noelQR.QRCode(-1,noelQR.level.M);qr.addData(url);qr.make();return qr;}
 
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
-function showLetterLink(letter,code){const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'#m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
-function drawLetterQR(){const url=id('letterLink').value;if(!url)return;try{const qr=makeNoelQR(url),n=qr.getModuleCount(),scale=Math.max(3,Math.floor(480/(n+8))),canvas=id('qrCanvas');canvas.width=canvas.height=(n+8)*scale;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect((x+4)*scale,(y+4)*scale,scale,scale);id('qrBox').hidden=false;status.textContent='Mở camera điện thoại hoặc ứng dụng quét QR để nhận thư.';}catch{status.textContent='Chưa tạo được QR: link dự phòng quá dài. Hãy chia sẻ link trực tiếp hoặc thử tạo mã số lại.';}}
+let noelQRFrom='';
+function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'#m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
+function renderNoelQRCard(canvas,qr,url,sender=""){
+  const W=800,H=1080,n=qr.getModuleCount();
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+  const gold='#e7c586',cream='#fff6df',pine='#0a3134';
+  function rounded(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+  function line(x1,y1,x2,y2,color,width=1){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();}
+  function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();}
+  function star(x,y,r,color){ctx.beginPath();for(let i=0;i<8;i++){let a=-Math.PI/2+i*Math.PI/4,d=i%2?r*.22:r;let px=x+Math.cos(a)*d,py=y+Math.sin(a)*d;i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.closePath();ctx.fillStyle=color;ctx.fill();}
+  function snow(x,y,r){for(let a=0;a<6;a++){let t=a*Math.PI/3,ex=x+Math.cos(t)*r,ey=y+Math.sin(t)*r;line(x,y,ex,ey,'#b4dcd6',1.7);for(let s of [-1,1])line(x+Math.cos(t)*r*.59,y+Math.sin(t)*r*.59,ex+Math.cos(t+s*2.15)*r*.42,ey+Math.sin(t+s*2.15)*r*.42,'#b4dcd6',1.7);}}
+  function branch(x,y,angle){ctx.save();ctx.translate(x,y);ctx.rotate(angle);line(0,0,124,0,'#a68e56',3);for(let i=10;i<120;i+=9){let len=29-Math.abs(60-i)*.20;line(i,0,i-12,-len,'#4f826d',3);line(i,0,i-12,len,'#72a58a',2.5);line(i+4,0,i-2,-len*.7,'#a0c09a',1.5);}ctx.restore();}
+  function ball(x,y,r,color){line(x,y-r-25,x,y-r-3,gold,1.6);ctx.fillStyle=gold;ctx.fillRect(x-5,y-r-4,10,5);let g=ctx.createRadialGradient(x-r*.35,y-r*.35,2,x,y,r);g.addColorStop(0,'#fff1ce');g.addColorStop(.26,color);g.addColorStop(1,'#5a292b');circle(x,y,r,g);ctx.beginPath();ctx.arc(x-3,y-1,r*.68,2.9,4.5);ctx.strokeStyle='#fff0ce';ctx.lineWidth=1.4;ctx.stroke();}
+  const bg=ctx.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#102c3d');bg.addColorStop(.52,pine);bg.addColorStop(1,'#14252f');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  // Framed ornament details remain completely outside the QR panel.
+  rounded(15,15,W-30,H-30,34);ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.stroke();
+  rounded(27,27,W-54,H-54,26);ctx.strokeStyle='#aa8755';ctx.lineWidth=1;ctx.stroke();
+  for(const [x,y,a] of [[33,42,.45],[47,27,1.04],[767,42,Math.PI-.45],[753,27,Math.PI-1.04],[33,1038,-.45],[47,1053,-1.04],[767,1038,Math.PI+.45],[753,1053,Math.PI+1.04]])branch(x,y,a);
+  ball(76,140,19,'#b7454b');ball(722,140,19,'#d6a75c');
+  for(const [x,y,r] of [[147,79,8],[654,79,8],[51,228,9],[749,228,9],[52,870,10],[748,870,10],[139,1003,10],[661,1003,10]])star(x,y,r,gold);
+  for(const [x,y,r] of [[115,182,15],[685,182,15],[93,942,17],[707,942,17]])snow(x,y,r);
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=gold;ctx.font='600 20px sans-serif';ctx.fillText('N O E L   •   2 0 2 6',400,57);
+  ctx.fillStyle=cream;ctx.font='italic bold 58px Georgia, serif';ctx.fillText('Merry Christmas',400,115);
+  ctx.fillStyle='#e8d3a2';ctx.font='24px sans-serif';ctx.fillText('Một lời chúc đang đợi bạn',400,175);
+  line(249,213,381,213,gold,1);star(400,213,9,gold);line(419,213,551,213,gold,1);
+  // Integer-scale modules, white quiet zone of at least 4 modules, no overlays.
+  const panel=640,py=246,px=80;
+  rounded(px-8,py-8,panel+16,panel+16,29);ctx.fillStyle=gold;ctx.fill();
+  rounded(px,py,panel,panel,22);ctx.fillStyle='#ffffff';ctx.fill();
+  const scale=Math.floor((panel-28)/(n+8)),size=(n+8)*scale;
+  if(scale<3)throw Error('QR too dense');
+  const qx=px+Math.floor((panel-size)/2),qy=py+Math.floor((panel-size)/2);
+  ctx.fillStyle='#ffffff';ctx.fillRect(qx,qy,size,size);
+  ctx.fillStyle='#122b33';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect(qx+(x+4)*scale,qy+(y+4)*scale,scale,scale);
+  ctx.fillStyle=cream;ctx.font='bold 27px sans-serif';ctx.fillText('QUÉT MÃ ĐỂ MỞ THIỆP',400,933);
+  const c=url.match(/#m=(\d{14})$/);
+  ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText(c?'Mã thư: '+c[1]:'Mở camera điện thoại và quét mã QR',400,979);
+  ctx.fillStyle='#bfd0c9';ctx.font='19px sans-serif';let caption=sender.trim()?'Từ: '+sender.trim():'Giáng Sinh 2026';if(ctx.measureText(caption).width>540){let chars=Array.from(caption);while(chars.length&&ctx.measureText(chars.join('')+'…').width>540)chars.pop();caption=chars.join('')+'…';}ctx.fillText(caption,400,1024);
+}
+function drawLetterQR(){const url=id('letterLink').value;if(!url)return;try{const qr=makeNoelQR(url);renderNoelQRCard(id('qrCanvas'),qr,url,noelQRFrom);id('qrBox').hidden=false;status.textContent='Mở camera điện thoại hoặc ứng dụng quét QR để nhận thư.';}catch{status.textContent='Chưa tạo được QR: link dự phòng quá dài. Hãy chia sẻ link trực tiếp hoặc thử tạo mã số lại.';}}
 id('qrBtn').onclick=drawLetterQR;
 id('qrSave').onclick=()=>{const canvas=id('qrCanvas');canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QR-Thiep-Giang-Sinh.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);},'image/png');};
 
