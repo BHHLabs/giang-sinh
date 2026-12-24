@@ -52,7 +52,7 @@ function wrap(ctx,text,width){
  }lines.push(line);return lines;});
 }
 let linkGeneration=0;
-function resetLink(){++linkGeneration;id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');id('qrBox').hidden=true;id('shortCodeLabel').hidden=true;status.textContent='';id('linkBtn').disabled=false;}
+function resetLink(){++linkGeneration;id('linkRow').hidden=true;id('letterLink').value='';id('testLink').removeAttribute('href');id('qrBox').hidden=true;id('shortCodeLabel').hidden=true;id('copyShareText').hidden=true;id('codeShareHint').hidden=true;status.textContent='';id('linkBtn').disabled=false;}
 for(const k of ['someone','from','wish'])id(k).addEventListener('input',resetLink);
 const flight=id('mailFlight');let flightTimer;
 function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void flight.offsetWidth;flight.hidden=false;flightTimer=setTimeout(()=>{flight.hidden=true;if(typeof after==='function'&&card.open)after();},2680);}
@@ -8423,7 +8423,7 @@ function makeNoelQR(url){if(typeof url!=='string'||url.length>2200||!/^https:\/\
 
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
 let noelQRFrom='';
-function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'?m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
+function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'?m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';id('copyShareText').hidden=!short;id('codeShareHint').hidden=!short;status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
 function renderNoelQRCard(canvas,qr,url,sender=""){
   const W=800,H=1080,n=qr.getModuleCount();
   canvas.width=W;canvas.height=H;
@@ -8467,7 +8467,32 @@ id('qrBtn').onclick=drawLetterQR;
 id('qrSave').onclick=()=>{const canvas=id('qrCanvas');canvas.toBlob(blob=>{if(!blob)return;const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='QR-Thiep-Giang-Sinh.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),15000);},'image/png');};
 
 id('copyLink').onclick=copyOwnLink;
-id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
+function shareText(url){
+ const match=url.match(/[?&#]m=(\d{14})(?:$|[&#])/);
+ return match?url+'\nMã thư: '+match[1]+'\nNếu link mở trang tạo thiệp, chọn “Có mã thư?” và nhập mã trên.':url;
+}
+async function copyShareText(){
+ const url=id('letterLink').value;if(!url)return;
+ const text=shareText(url);
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);
+  else{const tmp=document.createElement('textarea');tmp.value=text;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}
+  status.textContent='Đã chép link và mã thư. Dán cả tin nhắn vào ứng dụng chat nhé.';
+ }catch{await copyOwnLink();}
+}
+id('copyShareText').onclick=copyShareText;
+id('shareLink').onclick=async()=>{
+ const url=id('letterLink').value;if(!url)return;
+ if(!navigator.share){await copyShareText();return;}
+ // Send plain text, not a URL-only rich share which may substitute preview metadata.
+ try{await navigator.share({text:shareText(url)});playMailFlight();status.textContent='Đã mở chia sẻ link thiệp và mã thư.';}
+ catch(e){if(e.name!=='AbortError')await copyShareText();}
+};
+id('codeForm').addEventListener('submit',event=>{
+ event.preventDefault();const code=id('manualCode').value.trim();
+ if(!/^\d{14}$/.test(code))return;
+ location.assign(siteHome+'?m='+code);
+});
 const narrowCard=matchMedia('(max-width: 720px)');
 const openNode=id('openLetter'), treeSlot=id('letterByTree'), treeOpen=id('openLetterTree');
 const retryLetter=id('retryLetter');
