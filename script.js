@@ -8469,7 +8469,7 @@ id('qrSave').onclick=()=>{const canvas=id('qrCanvas');canvas.toBlob(blob=>{if(!b
 id('copyLink').onclick=copyOwnLink;
 function shareText(url){
  const match=url.match(/[?&#]m=(\d{14})(?:$|[&#])/);
- return match?url+'\nMã thư: '+match[1]+'\nNếu link mở trang tạo thiệp, chọn “Có mã thư?” và nhập mã trên.':url;
+ return match?url+'\nMã thư: '+match[1]+'\nNếu link mở trang tạo thiệp, hãy sao chép lại toàn bộ dòng link.':url;
 }
 async function copyShareText(){
  const url=id('letterLink').value;if(!url)return;
@@ -8488,11 +8488,6 @@ id('shareLink').onclick=async()=>{
  try{await navigator.share({text:shareText(url)});playMailFlight();status.textContent='Đã mở chia sẻ link thiệp và mã thư.';}
  catch(e){if(e.name!=='AbortError')await copyShareText();}
 };
-id('codeForm').addEventListener('submit',event=>{
- event.preventDefault();const code=id('manualCode').value.trim();
- if(!/^\d{14}$/.test(code))return;
- location.assign(siteHome+'?m='+code);
-});
 const narrowCard=matchMedia('(max-width: 720px)');
 const openNode=id('openLetter'), treeSlot=id('letterByTree'), treeOpen=id('openLetterTree');
 const retryLetter=id('retryLetter');
