@@ -59,7 +59,7 @@ function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
 const siteHome='https://bhhlabs.github.io/giang-sinh/';
-function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=7';}
+function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=8';}
 /* Vendored pako 1.0.11, MIT AND Zlib.
 (The MIT License)
 
@@ -8419,11 +8419,11 @@ module.exports = QRBitBuffer;
 
 },{}]
 };const cache=Object.create(null);function load(id){if(cache[id])return cache[id].exports;const [fn,deps]=modules[id];const mod={exports:{}};cache[id]=mod;fn(n=>load(deps[n]),mod,mod.exports);return mod.exports;}return {QRCode:load("index.js"),level:load("QRErrorCorrectLevel.js")};})();
-function makeNoelQR(url){if(typeof url!=='string'||url.length>2200||!/^https:\/\/bhhlabs\.github\.io\/giang-sinh\/(?:\?v=\d+)?#(?:m|thu)=/.test(url))throw Error('Link quá dài hoặc không hợp lệ');let qr=new noelQR.QRCode(-1,noelQR.level.M);qr.addData(url);qr.make();return qr;}
+function makeNoelQR(url){if(typeof url!=='string'||url.length>2200||!/^https:\/\/bhhlabs\.github\.io\/giang-sinh\/(?:\?v=\d+&m=\d{14}$|(?:\?v=\d+)?#(?:m|thu)=)/.test(url))throw Error('Link quá dài hoặc không hợp lệ');let qr=new noelQR.QRCode(-1,noelQR.level.M);qr.addData(url);qr.make();return qr;}
 
 async function copyOwnLink(){const f=id('letterLink');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(f.value);else{f.focus();f.select();if(!document.execCommand('copy'))throw Error('copy');}status.textContent='Đã chép link. Bạn có thể dán vào Zalo hoặc Messenger.';}catch{f.focus();f.select();status.textContent='Hãy nhấn giữ trong ô link và chọn Sao chép.';}}
 let noelQRFrom='';
-function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'#m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
+function showLetterLink(letter,code){noelQRFrom=letter.from||'';const f=id('letterLink');const short=typeof code==='string'&&/^\d{14}$/.test(code);f.value=baseHere()+(short?'&m='+code:'#thu='+packLetter(letter));id('testLink').href=f.value;id('linkRow').hidden=false;id('qrBox').hidden=true;const c=id('shortCodeLabel');c.hidden=!short;c.textContent=short?'Mã thư: '+code:'';status.textContent=short?'Link ngắn đã sẵn sàng. Chọn Chia sẻ link hoặc Tạo QR.':'Không lưu được mã số. Đã tạo link nén dự phòng; vẫn gửi được thư.';playMailFlight();}
 function renderNoelQRCard(canvas,qr,url,sender=""){
   const W=800,H=1080,n=qr.getModuleCount();
   canvas.width=W;canvas.height=H;
@@ -8458,7 +8458,7 @@ function renderNoelQRCard(canvas,qr,url,sender=""){
   ctx.fillStyle='#ffffff';ctx.fillRect(qx,qy,size,size);
   ctx.fillStyle='#122b33';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(qr.isDark(y,x))ctx.fillRect(qx+(x+4)*scale,qy+(y+4)*scale,scale,scale);
   ctx.fillStyle=cream;ctx.font='bold 27px sans-serif';ctx.fillText('QUÉT MÃ ĐỂ MỞ THIỆP',400,933);
-  const c=url.match(/#m=(\d{14})$/);
+  const c=url.match(/[?#&]m=(\d{14})(?:$|[&#])/);
   ctx.fillStyle=gold;ctx.font='23px sans-serif';ctx.fillText(c?'Mã thư: '+c[1]:'Mở camera điện thoại và quét mã QR',400,979);
   ctx.fillStyle='#bfd0c9';ctx.font='19px sans-serif';let caption=sender.trim()?'Từ: '+sender.trim():'Giáng Sinh 2026';if(ctx.measureText(caption).width>540){let chars=Array.from(caption);while(chars.length&&ctx.measureText(chars.join('')+'…').width>540)chars.pop();caption=chars.join('')+'…';}ctx.fillText(caption,400,1024);
 }
@@ -8469,41 +8469,66 @@ id('qrSave').onclick=()=>{const canvas=id('qrCanvas');canvas.toBlob(blob=>{if(!b
 id('copyLink').onclick=copyOwnLink;
 id('shareLink').onclick=async()=>{const url=id('letterLink').value;if(!url)return;if(!navigator.share){await copyOwnLink();return;}try{await navigator.share({title:'Bạn có một thiệp Giáng Sinh',url});playMailFlight();status.textContent='Đã mở chia sẻ cho link thiệp.';}catch(e){if(e.name!=='AbortError')await copyOwnLink();}};
 const narrowCard=matchMedia('(max-width: 720px)');
-const gentleMotion=matchMedia('(prefers-reduced-motion: reduce)');
-const openNode=id('openLetter');
-const desktopSlot=id('letterDesktop')||openNode.parentNode;
-const treeSlot=id('letterByTree');
+const openNode=id('openLetter'), treeSlot=id('letterByTree'), treeOpen=id('openLetterTree');
+const retryLetter=id('retryLetter');
 function placeOpenLetter(){
- const byTree=!!treeSlot&&narrowCard.matches&&!id('receivePage').hidden&&!openNode.hidden;
- const dest=byTree?treeSlot:desktopSlot;
- if(openNode.parentNode!==dest)dest.append(openNode);
- if(treeSlot)treeSlot.hidden=!byTree;
+ // Keep an opening button in the main actions at every screen size.
+ if(treeSlot)treeSlot.hidden=!(narrowCard.matches&&!id('receivePage').hidden&&!openNode.hidden);
 }
-narrowCard.addEventListener('change',placeOpenLetter);
+if(typeof narrowCard.addEventListener==='function')narrowCard.addEventListener('change',placeOpenLetter);
+else if(typeof narrowCard.addListener==='function')narrowCard.addListener(placeOpenLetter);
 placeOpenLetter();
-let lastHash=null;
-async function receiver({keepComposeOpen=false}={}){
- if(lastHash===location.hash)return;lastHash=location.hash;
+let lastLetterRoute=null,receiveRun=0;
+function letterRoute(){
+ const hash=location.hash,params=new URLSearchParams(location.search);
+ if(hash.startsWith('#thu='))return {kind:'long',value:hash.slice(5)};
+ if(hash.startsWith('#m='))return {kind:'short',value:hash.slice(3).split('&')[0]};
+ if(params.has('m'))return {kind:'short',value:params.get('m')};
+ return null;
+}
+async function receiver({keepComposeOpen=false,force=false}={}){
+ const route=letterRoute(),key=route?route.kind+':'+route.value:'home';
+ if(!force&&lastLetterRoute===key)return;lastLetterRoute=key;const run=++receiveRun;
  if(card.open&&!keepComposeOpen)card.close();
- const hash=location.hash;
- id('composePage').hidden=hash.startsWith('#thu=')||hash.startsWith('#m=');id('receivePage').hidden=!id('composePage').hidden;
- card.dataset.mode=id('receivePage').hidden?'compose':'read';id('composeDialog').hidden=!id('receivePage').hidden;id('receiveDialog').hidden=id('receivePage').hidden;
- card.setAttribute('aria-labelledby',id('receivePage').hidden?'cardTitle':'receivedTitle');
- if(id('receivePage').hidden){openNode.hidden=true;placeOpenLetter();return;}
+ id('composePage').hidden=!!route;id('receivePage').hidden=!route;
+ card.dataset.mode=route?'read':'compose';id('composeDialog').hidden=!!route;id('receiveDialog').hidden=!route;
+ card.setAttribute('aria-labelledby',route?'receivedTitle':'cardTitle');
+ const lightLetter=id('lightLetter'), teaser=id('receiveTeaser');
+ openNode.hidden=true;placeOpenLetter();lightLetter.hidden=true;retryLetter.hidden=true;
+ lightLetter.onclick=null;openNode.onclick=null;treeOpen.onclick=null;retryLetter.onclick=null;
+ if(!route)return;
  setTree(false);
- const lightLetter=id('lightLetter'), openLetter=id('openLetter'), teaser=id('receiveTeaser');
- openLetter.hidden=true;placeOpenLetter();lightLetter.hidden=true;lightLetter.onclick=null;openLetter.onclick=null;
- try{let letter;if(hash.startsWith('#m=')){const code=hash.slice(3);if(!/^\d{14}$/.test(code))throw Error('bad code');id('receiveTitle').textContent='Đang tìm lá thư';teaser.textContent='Đợi một chút để mở lời chúc Giáng Sinh…';const r=await photoPost('/rest/v1/rpc/noel_short_read_v1',{p_code:code});if(location.hash!==hash)return;if(!r)throw Error('not found');letter=normalizeLetter(r);}else letter=unpackLetter(hash.slice(5));id('receiveTitle').textContent='Bạn có một lá thư';teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
- lightLetter.hidden=false;
- lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openLetter.hidden=false;placeOpenLetter();openLetter.focus({preventScroll:true});if(treeSlot&&narrowCard.matches)scene.scrollIntoView({block:'start',behavior:gentleMotion.matches?'auto':'smooth'});};
- fillReadLetter(letter);setPhotoView(null);
- id('openLetter').onclick=()=>{const opened=id('receiveDialog');setPreviewMode(false);opened.classList.remove('unfold');opened.style.visibility='hidden';card.showModal();playMailFlight(()=>{opened.style.visibility='';opened.classList.add('unfold');id('newFromLetter').focus({preventScroll:true});});void loadReceivedPhoto(letter.photo,letter.external);};
- }catch{if(location.hash!==hash)return;id('receiveTitle').textContent='Không mở được thư';id('receiveTeaser').textContent=hash.startsWith('#m=')?'Mã thư không tồn tại hoặc máy chủ tạm thời không kết nối được. Anh có thể thử mở lại.':'Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';id('openLetter').hidden=true;}
+ try{
+  let letter;
+  if(route.kind==='short'){
+   if(!/^\d{14}$/.test(route.value))throw Error('bad code');
+   id('receiveTitle').textContent='Đang tìm lá thư';teaser.textContent='Đợi một chút để mở lời chúc Giáng Sinh…';
+   const r=await photoPost('/rest/v1/rpc/noel_short_read_v1',{p_code:route.value});
+   if(run!==receiveRun)return;
+   if(!r)throw Error('not found');
+   letter=normalizeLetter(r);
+  }else letter=unpackLetter(route.value);
+  if(run!==receiveRun)return;
+  id('receiveTitle').textContent='Bạn có một lá thư';
+  teaser.textContent=letter.name?'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đề tên '+letter.name+'. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.':'Ngoài hiên, tuyết rơi khẽ. Dưới gốc thông, có một lá thư đang đợi. Thắp đèn lên nhé, cho lời chúc tìm được đường đến bạn.';
+  fillReadLetter(letter);setPhotoView(null);
+  lightLetter.hidden=false;
+  lightLetter.onclick=()=>{setTree(true);teaser.textContent='Đèn đã sáng. Lá thư dưới gốc thông đang chờ bạn mở.';lightLetter.hidden=true;openNode.hidden=false;placeOpenLetter();openNode.focus({preventScroll:true});};
+  const open=()=>{if(card.open)return;const opened=id('receiveDialog');setPreviewMode(false);opened.style.visibility='';opened.classList.add('unfold');card.showModal();playMailFlight();void loadReceivedPhoto(letter.photo,letter.external);};
+  openNode.onclick=open;treeOpen.onclick=open;
+ }catch{
+  if(run!==receiveRun)return;
+  id('receiveTitle').textContent='Không mở được thư';
+  teaser.textContent=route.kind==='short'?'Mã thư không tồn tại hoặc mạng chưa kết nối được. Thử tải lại thư hoặc mở link bằng trình duyệt.':'Link này có thể đã bị cắt mất một phần. Hãy xin người gửi chép lại cả link.';
+  openNode.hidden=true;placeOpenLetter();lightLetter.hidden=true;
+  if(route.kind==='short'&&/^\d{14}$/.test(route.value)){retryLetter.hidden=false;retryLetter.onclick=()=>receiver({force:true});}
+ }
 }
 addEventListener('hashchange',()=>receiver());
+addEventListener('popstate',()=>receiver());
 function composeFromLetter(){
  // Clear the incoming link without reloading inside the messaging app.
- history.pushState(null,'',location.pathname+location.search);
+ const params=new URLSearchParams(location.search);params.delete('m');history.pushState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));
  clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';
  receiver({keepComposeOpen:true});
  externalPhoto.value='';resetLink();setPreviewMode(false);
@@ -8567,9 +8592,13 @@ function setPhotoView(src,note=''){
 }
 async function photoPost(path,data){
  const headers={'Content-Type':'application/json',apikey:photoKey};
- const response=await fetch(photoBase+path,{method:'POST',headers,body:JSON.stringify(data),signal:AbortSignal.timeout(12000)});
- if(!response.ok)throw Object.assign(Error('Image service unavailable'),{http:response.status});
- return response.json();
+ const controller=typeof AbortController==='function'?new AbortController():null;
+ let timer;
+ try{
+  const pending=fetch(photoBase+path,{method:'POST',headers,body:JSON.stringify(data),...(controller?{signal:controller.signal}:{})}).then(response=>{if(!response.ok)throw Object.assign(Error('Image service unavailable'),{http:response.status});return response.json();});
+  const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>{if(controller)controller.abort();reject(Error('Timeout'));},12000);});
+  return await Promise.race([pending,timeout]);
+ }finally{clearTimeout(timer);}
 }
 async function loadReceivedPhoto(code,external){
  const current=++visiblePhoto;
