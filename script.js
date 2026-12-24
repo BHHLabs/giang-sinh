@@ -59,7 +59,7 @@ function playMailFlight(after){clearTimeout(flightTimer);flight.hidden=true;void
 card.addEventListener('close',()=>{clearTimeout(flightTimer);flight.hidden=true;id('receiveDialog').style.visibility='';});
 id('copyBtn').onclick=async()=>{const {name,from,wish}=fields();const txt=[name?'Gửi '+name+',':'',wish,from?'Thân gửi từ '+from:''].filter(Boolean).join('\n');try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(txt);else{const tmp=document.createElement('textarea');tmp.value=txt;card.append(tmp);tmp.select();const ok=document.execCommand('copy');tmp.remove();if(!ok)throw Error('copy');}status.textContent='Đã chép. Bạn có thể dán vào tin nhắn.';}catch{status.textContent='Không chép tự động được. Bạn giữ vào ô lời chúc để sao chép nhé.';}};
 const siteHome='https://bhhlabs.github.io/giang-sinh/';
-function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=5';}
+function baseHere(){return (location.protocol==='file:'?siteHome:location.origin+location.pathname)+'?v=6';}
 /* Vendored pako 1.0.11, MIT AND Zlib.
 (The MIT License)
 
